@@ -135,16 +135,27 @@ const peaks=new T.Group();
 scene.add(peaks);
 
 /* ---------- Chunks ---------- */
+const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_v=new T.Vector3(),_s=new T.Vector3(),_t=new T.Vector3();
 const snowMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.93,metalness:0});
-const gTrunk=new T.CylinderGeometry(.18,.26,1.4,6),gFol=new T.ConeGeometry(1.55,3.6,7),gFol2=new T.ConeGeometry(1.1,2.6,7),gCap=new T.ConeGeometry(.72,1.3,7),gRock=new T.DodecahedronGeometry(1,0);
-const mTrunk=new T.MeshStandardMaterial({color:0x4a3527,roughness:1}),mFol=new T.MeshStandardMaterial({color:0x1d4a39,roughness:.95,flatShading:true}),
-  mCap=new T.MeshStandardMaterial({color:0xf3f7fb,roughness:.9,flatShading:true}),mRock=new T.MeshStandardMaterial({color:0x667282,roughness:.95,flatShading:true}),
+const COL=h=>new T.Color(h);
+function merge(parts){const pos=[],nor=[],col=[];for(const[g,cf]of parts){g.computeVertexNormals();const n=g.index?g.toNonIndexed():g,p=n.attributes.position,q=n.attributes.normal;
+    for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(q.getX(i),q.getY(i),q.getZ(i));const c=cf(p.getX(i),p.getY(i),p.getZ(i),q.getY(i));col.push(c.r,c.g,c.b)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g}
+const treeGeo=(()=>{const bark=COL(0x5a3d2b),nd=COL(0x1b4535),nl=COL(0x2c6a4f),sn=COL(0xf2f6fb),parts=[];
+  const tr=new T.CylinderGeometry(.16,.3,1.8,8);tr.translate(0,.9,0);parts.push([tr,()=>bark]);
+  for(let i=0;i<5;i++){const r=2.1-i*.38,h=2.1-i*.22,y0=1.3+i*1.0,g=new T.ConeGeometry(r,h,14,3),p=g.attributes.position;
+    for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),a=Math.atan2(z,x),bot=(h/2-y)/h,w=1+Math.sin(a*7+i)*.08*bot;p.setXYZ(j,x*w,y-bot*bot*.35*(1+Math.sin(a*7+i)),z*w)}
+    g.translate(0,y0+h/2,0);parts.push([g,(x,y,z,ny)=>{const top=(y-y0)/h;return top>.62&&ny>.2?sn:top>.5?nl:nd}])}
+  const tip=new T.ConeGeometry(.28,.9,8);tip.translate(0,6.6,0);parts.push([tip,()=>sn]);return merge(parts)})();
+const rockGeo=(()=>{const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position;for(let i=0;i<p.count;i++){_t.fromBufferAttribute(p,i);const n=1+vn(_t.x*1.7+3,_t.z*1.7+_t.y*1.3)*.22+vn(_t.x*4,_t.y*4+_t.z)*.06;_t.multiplyScalar(n);if(_t.y<-.3)_t.y=-.3+(_t.y+.3)*.3;p.setXYZ(i,_t.x,_t.y,_t.z)}
+  const gr=COL(0x5f6b7a),dk=COL(0x485260),sn=COL(0xf1f5fa);return merge([[g,(x,y,z,ny)=>ny>.62&&y>.1?sn:vn(x*3,z*3)>.2?dk:gr]])})();
+const mTree=new T.MeshStandardMaterial({vertexColors:true,roughness:.9}),mRock=new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),
   mKick=new T.MeshStandardMaterial({color:0xf8fbff,roughness:.75,side:T.DoubleSide}),mDye=new T.MeshStandardMaterial({color:0x2b7bff,emissive:0x1a4fd0,emissiveIntensity:.5});
 const MT=80,MR=26;
 function inst(g,m,n){const im=new T.InstancedMesh(g,m,n);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im}
 function makeChunk(){const g=new T.PlaneGeometry(CW,L,75,64);g.rotateX(-Math.PI/2);g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3),3));
   const mesh=new T.Mesh(g,snowMat);mesh.receiveShadow=true;scene.add(mesh);
-  const ch={mesh,trunk:inst(gTrunk,mTrunk,MT),fol:inst(gFol,mFol,MT),fol2:inst(gFol2,mFol,MT),cap:inst(gCap,mCap,MT),rock:inst(gRock,mRock,MR),kms:[],obs:[]};
+  const ch={mesh,tree:inst(treeGeo,mTree,MT),rock:inst(rockGeo,mRock,MR),kms:[],obs:[]};
   for(let i=0;i<2;i++){const km=new T.Mesh(new T.BufferGeometry(),mKick);km.castShadow=km.receiveShadow=true;const dye=new T.Mesh(new T.BoxGeometry(1,.08,.3),mDye);scene.add(km,dye);ch.kms.push([km,dye])}
   return ch}
 function kickGeo(k){const nx=12,ns=12,pos=[],idx=[],x0=k.x-k.w-1.2,x1=k.x+k.w+1.2;
@@ -154,7 +165,6 @@ function kickGeo(k){const nx=12,ns=12,pos=[],idx=[],x0=k.x-k.w-1.2,x1=k.x+k.w+1.
   const o=pos.length/3,top=ns*(nx+1);for(let i=0;i<=nx;i++){const x=x0+(x1-x0)*i/nx;pos.push(x,H0(x,k.s)-.3,-k.s)}
   for(let i=0;i<nx;i++)idx.push(top+i,top+i+1,o+i,top+i+1,o+i+1,o+i);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
-const _m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_v=new T.Vector3(),_s=new T.Vector3();
 function fill(ch,ci){
   ch.ci=ci;const base=ci*L,g=ch.mesh.geometry,p=g.attributes.position,c=g.attributes.color;ch.mesh.position.z=-(base+L/2);
   for(let i=0;i<p.count;i++){const x=p.getX(i),s=base+L/2-p.getZ(i);p.setY(i,H0(x,s));
@@ -165,12 +175,12 @@ function fill(ch,ci){
   ch.obs=[];let t=0;const nT=ci<1?0:Math.floor(MT*Math.min(1,.32+ci*.045)),nc=3+Math.floor(r()*3);
   for(let k=0;k<nc;k++){const cx=(r()-.5)*110,cs=base+r()*L;for(let j=0;j<nT/nc&&t<nT;j++){const x=cx+(r()-.5)*26,s=cs+(r()-.5)*32;if(!ok(x,s))continue;
     const k2=.75+r()*.6,y=H0(x,s)-.15;_q.setFromEuler(_e.set(0,r()*TAU,0));_s.set(k2,k2*(.9+r()*.3),k2);
-    [[ch.trunk,.7],[ch.fol,2.6],[ch.fol2,4.1],[ch.cap,5.25]].forEach(([im,oy])=>{_m.compose(_v.set(x,y+oy*_s.y,-s),_q,_s);im.setMatrixAt(t,_m)});
+    _m.compose(_v.set(x,y,-s),_q,_s);ch.tree.setMatrixAt(t,_m);
     ch.obs.push({x,s,r:.95*k2,kind:'Baum'});t++}}
-  [ch.trunk,ch.fol,ch.fol2,ch.cap].forEach(im=>{im.count=t;im.instanceMatrix.needsUpdate=true});
+  ch.tree.count=t;ch.tree.instanceMatrix.needsUpdate=true;
   let n=0;const nR=ci<1?0:Math.min(MR,6+ci);
   for(let j=0;j<nR*2&&n<nR;j++){const x=(r()-.5)*120,s=base+r()*L;if(!ok(x,s))continue;const sc=.9+r()*1.5;
-    _q.setFromEuler(_e.set(r()*3,r()*3,r()*3));_s.set(sc,sc*(.55+r()*.4),sc*(.8+r()*.4));_m.compose(_v.set(x,H0(x,s)-.25*sc,-s),_q,_s);ch.rock.setMatrixAt(n++,_m);ch.obs.push({x,s,r:sc*.85,kind:'Fels'})}
+    _q.setFromEuler(_e.set(0,r()*TAU,0));_s.set(sc,sc*(.6+r()*.4),sc*(.8+r()*.4));_m.compose(_v.set(x,H0(x,s)-.05*sc,-s),_q,_s);ch.rock.setMatrixAt(n++,_m);ch.obs.push({x,s,r:sc*.85,kind:'Fels'})}
   ch.rock.count=n;ch.rock.instanceMatrix.needsUpdate=true;
   ch.kms.forEach(([km,dye],i)=>{const k=ks[i];km.visible=dye.visible=!!k;if(!k)return;km.geometry.dispose();km.geometry=kickGeo(k);
     dye.scale.x=k.w*2;dye.position.set(k.x,H0(k.x,k.s)+k.h+.06,-k.s+.12)});
@@ -178,16 +188,44 @@ function fill(ch,ci){
 const chunks=[];for(let i=0;i<NCH;i++){const ch=makeChunk();fill(ch,i);chunks.push(ch)}
 
 /* ---------- Skier ---------- */
+const UP=new T.Vector3(0,1,0);
+function baggy(r1,r2,len,seg=16){const g=new T.CylinderGeometry(r1,r2,len,seg,10),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),f=1+.07*Math.sin(a*5+y*11)+.04*Math.sin(y*27+a*2);p.setX(i,x*f);p.setZ(i,z*f)}g.computeVertexNormals();return g}
+function limb(par,mk,m,a,b){const d=_t.subVectors(b,a),len=d.length(),o=new T.Mesh(mk(len),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(UP,d.normalize());o.castShadow=true;par.add(o);return o}
+function skiTex(){const c=document.createElement('canvas');c.width=64;c.height=512;const g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,64,512);
+  g.fillStyle='#ff5a1f';for(let i=0;i<7;i++){g.beginPath();g.moveTo(0,40+i*64);g.lineTo(64,10+i*64);g.lineTo(64,34+i*64);g.lineTo(0,64+i*64);g.fill()}
+  g.fillStyle='#0e2233';g.fillRect(26,0,12,512);g.fillStyle='#16b3a3';g.fillRect(0,0,64,26);g.fillRect(0,486,64,26);
+  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+function twinTip(){const g=new T.BoxGeometry(.12,.028,1.82,2,1,36),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const z=p.getZ(i),az=Math.abs(z),e=Math.max(0,(az-.6)/.31);p.setY(i,p.getY(i)+e*e*.13);
+    const w=az>.78?Math.sqrt(Math.max(.15,1-((az-.78)/.13)**2)):1;p.setX(i,p.getX(i)*(az<.2?.9:1)*w)}g.computeVertexNormals();return g}
 function makeSkier(){
-  const root=new T.Group(),spin=new T.Group(),body=new T.Group();root.rotation.order='YXZ';root.add(spin);spin.add(body);
-  const M=c=>new T.MeshStandardMaterial({color:c,roughness:.6}),add=(par,g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;par.add(o);return o};
-  const ski=M(0x16b3a3),jacket=M(0xff5a1f),pants=M(0x1b2a3a),white=M(0xf4f6f8),dark=M(0x20262e),gold=new T.MeshStandardMaterial({color:0xffc14d,metalness:.6,roughness:.2,emissive:0x553300});
-  for(const sx of[-.15,.15]){add(spin,new T.BoxGeometry(.11,.04,1.75),ski,sx,.03,-.05);add(spin,new T.BoxGeometry(.11,.04,.25),ski,sx,.09,-.95,.5);
-    add(body,new T.BoxGeometry(.15,.22,.32),dark,sx,.15,0);add(body,new T.CylinderGeometry(.075,.09,.55,8),pants,sx,.48,.06,-.35);add(body,new T.CylinderGeometry(.08,.08,.5,8),pants,sx,.86,.08,.3)}
-  add(body,new T.CapsuleGeometry(.21,.42,4,10),jacket,0,1.32,.02,.28);
-  add(body,new T.SphereGeometry(.17,16,12),white,0,1.83,-.1);add(body,new T.BoxGeometry(.27,.08,.08),gold,0,1.83,-.25);
-  for(const sx of[-1,1]){add(body,new T.CylinderGeometry(.06,.055,.55,8),jacket,sx*.27,1.3,-.12,.9,0,sx*.2);add(body,new T.CylinderGeometry(.012,.012,1.15,5),M(0xb9c2cc),sx*.33,.8,.05,-.45,0,0)}
-  root.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(root);return{root,spin,body}}
+  const root=new T.Group(),spin=new T.Group(),body=new T.Group(),torso=new T.Group();root.rotation.order='YXZ';root.add(spin);spin.add(body);body.add(torso);
+  const M=(c,r=.85)=>new T.MeshStandardMaterial({color:c,roughness:r}),V=(x,y,z)=>new T.Vector3(x,y,z);
+  const jacket=M(0xff6a2b),jacket2=M(0xe0521c),pants=M(0x2a2f38,.95),hood=M(0x8b96a3,.95),boot=M(0x3b4049,.6),glove=M(0x1a1d22),gaiter=M(0x14171c),helmet=M(0xf3f4f2,.35),
+    gold=new T.MeshStandardMaterial({color:0xffb347,metalness:.85,roughness:.15,emissive:0x3a1d00}),skiM=new T.MeshStandardMaterial({map:skiTex(),roughness:.35}),metal=M(0xb9c2cc,.3);
+  const add=(par,g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;par.add(o);return o};
+  for(const sx of[-1,1]){const x=sx*.16;
+    add(spin,twinTip(),skiM,x,.03,0);add(spin,new T.BoxGeometry(.1,.05,.36),glove,x,.07,.02);
+    const bt=add(body,new T.CapsuleGeometry(.085,.2,4,10),boot,x,.15,-.02,Math.PI/2);bt.scale.set(1.15,1,1);
+    const A=V(x,.12,.02),K=V(x*1.08,.56,-.17),Hp=V(x*.75,.9,.04);
+    limb(body,l=>baggy(.165,.15,l+.12),pants,A,K);add(body,new T.SphereGeometry(.15,14,10),pants,K.x,K.y,K.z);limb(body,l=>baggy(.15,.165,l+.06),pants,K,Hp)}
+  torso.position.set(0,.88,.03);torso.rotation.x=-.32;
+  const prof=[[.001,-.2],[.27,-.2],[.3,-.15],[.29,.05],[.275,.25],[.27,.4],[.235,.52],[.13,.6],[.001,.62]].map(([r,y])=>new T.Vector2(r,y)),jg=new T.LatheGeometry(prof,28),jp=jg.attributes.position;
+  for(let i=0;i<jp.count;i++){const x=jp.getX(i),y=jp.getY(i),z=jp.getZ(i),a=Math.atan2(z,x),f=1+.045*Math.sin(a*6+y*14)+.03*Math.sin(y*30);jp.setX(i,x*f*1.05);jp.setZ(i,z*f*.86)}jg.computeVertexNormals();
+  add(torso,jg,jacket,0,0,0);add(torso,new T.TorusGeometry(.27,.035,8,28),jacket2,0,-.19,0,Math.PI/2).scale.set(1.05,.86,1);
+  add(torso,new T.BoxGeometry(.02,.7,.01),jacket2,0,.2,-.245,.08);
+  const hd=add(torso,new T.SphereGeometry(.17,16,12),hood,0,.54,.15);hd.scale.set(1.1,.6,.8);
+  add(torso,new T.CylinderGeometry(.1,.12,.1,14),gaiter,0,.6,-.02);add(torso,new T.SphereGeometry(.14,18,14),gaiter,0,.72,-.03);
+  add(torso,new T.SphereGeometry(.163,24,16,0,TAU,0,Math.PI*.56),helmet,0,.74,-.02);
+  add(torso,new T.CylinderGeometry(.17,.16,.11,28,1,true,Math.PI*.12,Math.PI*.76),gold,0,.72,-.035,0,Math.PI,0).material.side=T.DoubleSide;
+  add(torso,new T.TorusGeometry(.162,.014,6,28),glove,0,.73,-.02,Math.PI/2);
+  for(const sx of[-1,1]){const S=V(sx*.26,.48,0),E=V(sx*.38,.22,-.17),Hh=V(sx*.3,.1,-.4);
+    add(torso,new T.SphereGeometry(.11,12,10),jacket,S.x,S.y,S.z);limb(torso,l=>baggy(.105,.1,l+.06,14),jacket,S,E);limb(torso,l=>baggy(.1,.095,l+.04,14),jacket,E,Hh);
+    add(torso,new T.SphereGeometry(.075,12,10),glove,Hh.x,Hh.y,Hh.z);
+    const tip=V(sx*.42,-.95,.35);limb(torso,l=>new T.CylinderGeometry(.012,.012,l,6),metal,V(Hh.x,Hh.y+.08,Hh.z),tip);
+    add(torso,new T.CylinderGeometry(.06,.06,.01,12),glove,tip.x,tip.y+.12,tip.z-.04)}
+  scene.add(root);return{root,spin,body,torso}}
 const sk=makeSkier();
 
 /* ---------- Partikel ---------- */
@@ -276,7 +314,7 @@ const look=new T.Vector3(),camT=new T.Vector3();let lastHud='';
 function draw(dt){
   const px=P.x,pz=-P.s,fx=Math.sin(P.h),fz=-Math.cos(P.h);
   sk.root.position.set(px,P.y,pz);sk.root.rotation.set(P.pitch,-P.h,0);sk.spin.rotation.y=P.spin;
-  sk.body.rotation.z=-P.turn*Math.min(1,P.v/25)*.38;sk.body.rotation.x=P.air?.3:.12+Math.min(.25,P.v/150);sk.root.visible=P.inv>0&&state!=='menu'?(t*12|0)%2===0:true;
+  sk.body.rotation.z=-P.turn*Math.min(1,P.v/25)*.38;sk.torso.rotation.x=-.32-(P.air?.25:Math.abs(P.turn)*.12);sk.body.position.y=P.air?.08:-Math.abs(P.turn)*.05;sk.body.rotation.x=P.air?.3:.12+Math.min(.25,P.v/150);sk.root.visible=P.inv>0&&state!=='menu'?(t*12|0)%2===0:true;
   if(state==='menu'){const a=t*.18;camT.set(px+Math.sin(a)*9,P.y+3.2,pz+Math.cos(a)*9);cam.position.lerp(camT,.05);look.set(px,P.y+1,pz)}
   else{const pt=cam.aspect<1,bk=pt?10:8.5,la=pt?2.5:7;camT.set(px-fx*bk,P.y+(pt?5:4.2),pz-fz*bk);cam.position.lerp(camT,1-Math.exp(-dt*5));look.lerp(_v.set(px+fx*la,P.y+(pt?-1.2:.6),pz+fz*la),1-Math.exp(-dt*8))}
   cam.position.y=Math.max(cam.position.y,Hg(cam.position.x,-cam.position.z)+1.4);
