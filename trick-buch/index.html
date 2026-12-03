@@ -240,7 +240,7 @@ let jump=true;const gY=z=>jump?knuck(z):0;
 
 /* Projektion: leicht gedrehte, leicht erhöhte Seitenansicht + schräger Hang */
 let W=300,H=200,S=60,camX=0,camY=0,snap=true;
-const CV=.42,EL=.14,TILT=.1,cC=Math.cos(CV),sC=Math.sin(CV),cE=Math.cos(EL),sE=Math.sin(EL),cT=Math.cos(TILT),sT=Math.sin(TILT);
+const CV=.42,EL=.24,TILT=.1,cC=Math.cos(CV),sC=Math.sin(CV),cE=Math.cos(EL),sE=Math.sin(EL),cT=Math.cos(TILT),sT=Math.sin(TILT);
 const pw=p=>{const c=p[0]*cC+p[2]*sC;return[p[0]*sC-p[2]*cC,p[1]*cE-c*sE,c]};
 const px=(sx,sy,par=1)=>{const dx=(sx-camX)*S*par,dy=-(sy-camY)*S*par;return[W/2+dx*cT-dy*sT,H*.5+dx*sT+dy*cT]};
 const P2=p=>{const q=pw(p),r=px(q[0],q[1]);r[2]=q[2];return r};
@@ -298,9 +298,14 @@ function rig(P){const a=cur.a,g=P.grab,ja=a.g==='japan';
   const Wp=p=>add(root,mv(B,add(piv,mv(M,sub(p,piv))))),Wd=d=>mv(B,mv(M,d));
   const jr=ja?Rx(-.8*g):null,it=[],ski={};
   for(const sx of[-1,1]){const A=[sx*.16,.13+.45*g,-.02+(ja?.2*g:0)];const pts=[];
-    for(let i=0;i<=12;i++){const zz=-.91+i*.91/6,e=Math.max(0,(Math.abs(zz)-.6)/.31);let p=[0,-.1+e*e*.13,zz+.02];if(jr)p=mv(jr,p);pts.push(add(A,p))}
+    // Twin-Tip: 25 Querschnitte mit Taillierung, breiter Schaufel, runden Enden und Dicke
+    const Ls=[],Rs=[],BLs=[],BRs=[];
+    for(let i=0;i<25;i++){const zz=-.91+1.82*i/24,az=Math.abs(zz),e=Math.max(0,(az-.6)/.31),dy=az>.6?2*e*.13/.31*Math.sign(zz):0;
+      let hw=.062+.014*Math.exp(-(((az-.64)/.12)**2));if(az>.8)hw*=Math.sqrt(Math.max(.12,1-((az-.8)/.11)**2));
+      let c=[0,-.1+e*e*.13,zz+.02],n=nrm([0,1,-dy]),xd=[1,0,0];if(jr){c=mv(jr,c);n=mv(jr,n);xd=mv(jr,xd)}c=add(A,c);
+      const l=sub(c,scl(xd,hw)),r=add(c,scl(xd,hw));pts.push(c);Ls.push(l);Rs.push(r);BLs.push(sub(l,scl(n,.06)));BRs.push(sub(r,scl(n,.06)))}
     ski[sx]=A;const Hp=[sx*.12,.92,.04],[K,An]=ik2(Hp,A,.46,.46,[sx*.15,.2,-1]);
-    it.push({t:'ski',p:pts.map(Wp),b:-.04},{t:'limb',p:[Hp,K,An].map(Wp),w:.3,c:C.pants,h:C.pantsHi},{t:'dot',p:[Wp(add(A,[0,.02,-.05]))],r:.095,c:C.boot,b:.02})}
+    it.push({t:'ski',p:pts.map(Wp),L:Ls.map(Wp),R:Rs.map(Wp),BL:BLs.map(Wp),BR:BRs.map(Wp),b:-.04},{t:'limb',p:[Hp,K,An].map(Wp),w:.3,c:C.pants,h:C.pantsHi},{t:'dot',p:[Wp(add(A,[0,.02,-.05]))],r:.095,c:C.boot,b:.02})}
   const lean=-.32-.55*g-(P.air!=null&&!a.g?.15:0)-P.press*.15,T=Rx(lean),P0=[0,.92,.04],tp=v=>add(P0,mv(T,v));
   it.push({t:'limb',p:[P0,tp([0,.46,0])].map(Wp),w:.5,c:C.jacket,h:C.jacketHi},{t:'dot',p:[Wp(tp([0,.6,.14]))],r:.14,c:C.hood},
     {t:'head',p:[Wp(tp([0,.84,-.03])),Wp(tp([-.1,.85,-.15])),Wp(tp([.1,.85,-.15])),Wp(tp([0,.85,-.17]))]});
@@ -310,17 +315,42 @@ function rig(P){const a=cur.a,g=P.grab,ja=a.g==='japan';
     const[E,Hd]=ik2(S0,tg,.34,.33,[sx*.8,-.3,.35]);const pd=Wd(nrm([sx*.08,-.8,.55]));const Hw=Wp(Hd);
     it.push({t:'limb',p:[S0,E,Hd].map(Wp),w:.17,c:C.jacket,h:C.jacketHi},{t:'pole',p:[Hw,add(Hw,scl(pd,1.05))]},{t:'dot',p:[Hw],r:.065,c:C.glove,b:.01})}
   return it}
+
+/* Freestyle-Ski: Topsheet-Grafik, Seitenwange und Belag, alles im (u,v)-Raum des Skis definiert */
+function skiPath(a,b){ctx.beginPath();a.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));for(let i=b.length-1;i>=0;i--)ctx.lineTo(b[i][0],b[i][1]);ctx.closePath()}
+function uvMap(a,b,u,v){const n=a.length-1,x=Math.min(n-1e-6,Math.max(0,u*n)),i=x|0,t=x-i,k=(v+1)/2;
+  const ax=a[i][0]+(a[i+1][0]-a[i][0])*t,ay=a[i][1]+(a[i+1][1]-a[i][1])*t,bx=b[i][0]+(b[i+1][0]-b[i][0])*t,by=b[i][1]+(b[i+1][1]-b[i][1])*t;return[ax+(bx-ax)*k,ay+(by-ay)*k]}
+function uvPoly(a,b,pts,col){ctx.beginPath();let first=true;for(let j=0;j<pts.length;j++){const p=pts[j],q=pts[(j+1)%pts.length],st=Math.max(1,Math.ceil(Math.abs(q[0]-p[0])/.02));
+    for(let k=0;k<st;k++){const t=k/st,m=uvMap(a,b,p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t);first?ctx.moveTo(m[0],m[1]):ctx.lineTo(m[0],m[1]);first=false}}ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+const SK={top:'#1c1f26',cream:'#f2e4c4',org:'#ff6a2b',teal:'#22b3a2',yel:'#ffc63d',side:'#efe2c2',base:'#ff6a2b',edge:'#9aa6ad',plate:'#3a4049'};
+const band=(u,w,sl)=>[[u,-1],[u+w,-1],[u+w+sl,1],[u+sl,1]];
+function topsheet(a,b,f){const c=x=>shade(x,f);skiPath(a,b);ctx.fillStyle=c(SK.top);ctx.fill();
+  for(const m of[0,1]){const U=u=>m?1-u:u,B=(u,w,sl)=>band(u,w,sl).map(([x,y])=>[U(x),m?-y:y]);
+    uvPoly(a,b,[[U(0),-1],[U(.075),-1],[U(.095),1],[U(0),1]],c(SK.cream));                 // Spitzen/Enden
+    uvPoly(a,b,B(.075,.012,.02),c(SK.org));
+    uvPoly(a,b,B(.15,.05,.07),c(SK.org));uvPoly(a,b,B(.215,.022,.07),c(SK.cream));uvPoly(a,b,B(.25,.035,.07),c(SK.teal));  // Diagonal-Streifen
+    uvPoly(a,b,[[U(.31),-.12],[U(.4),-.12],[U(.4),.12],[U(.31),.12]],c(SK.yel))}            // Mittel-Pinstripe
+  uvPoly(a,b,[[.4,-1],[.6,-1],[.6,1],[.4,1]],c(SK.cream));uvPoly(a,b,[[.43,-.85],[.57,-.85],[.57,.85],[.43,.85]],c(SK.plate));   // Bindungszone
+  ctx.strokeStyle='#0f1114';ctx.lineWidth=1;skiPath(a,b);ctx.stroke()}
+function basesheet(a,b,f){const c=x=>shade(x,f);skiPath(a,b);ctx.fillStyle=c(SK.base);ctx.fill();
+  uvPoly(a,b,[[.3,-1],[.55,-1],[.7,1],[.45,1]],c(SK.cream));uvPoly(a,b,[[.6,-1],[.64,-1],[.79,1],[.75,1]],c(SK.top));
+  uvPoly(a,b,[[0,-1],[.06,-1],[.06,1],[0,1]],c(SK.top));uvPoly(a,b,[[.94,-1],[1,-1],[1,1],[.94,1]],c(SK.top));
+  ctx.strokeStyle=SK.edge;ctx.lineWidth=1.2;skiPath(a,b);ctx.stroke()}
+function drawSki(o,f){const m=12,ax=o.sR[m][0]-o.sL[m][0],ay=o.sR[m][1]-o.sL[m][1],bx=o.s[m+1][0]-o.s[m][0],by=o.s[m+1][1]-o.s[m][1],topVis=(ax*by-ay*bx)*SKSIGN>0;
+  const sides=()=>{for(const[a,b]of[[o.sL,o.bL],[o.sR,o.bR]])topsheet(a,b,f*.86)};   // Grafik läuft über die Seitenwange (Cap-Bauweise)
+  if(topVis){basesheet(o.bL,o.bR,f);sides();topsheet(o.sL,o.sR,f)}else{topsheet(o.sL,o.sR,f);sides();basesheet(o.bL,o.bR,f)}}
+const SKSIGN=1;
 function drawSkier(P){const it=rig(P),ctr=pw([P.x,P.y+.9,P.z])[2];
-  for(const o of it){o.s=o.p.map(P2);o.d=o.s.reduce((a,q)=>a+q[2],0)/o.s.length+(o.b||0)}
+  for(const o of it){o.s=o.p.map(P2);if(o.t==='ski'){o.sL=o.L.map(P2);o.sR=o.R.map(P2);o.bL=o.BL.map(P2);o.bR=o.BR.map(P2)}o.d=o.s.reduce((a,q)=>a+q[2],0)/o.s.length+(o.b||0)}
   it.sort((a,b)=>a.d-b.d);ctx.lineCap=ctx.lineJoin='round';
   // heller Rand: alle Formen zuerst etwas dicker in Creme, damit der Fahrer vor Tannen rauspoppt
   const ow=Math.max(2.5,.04*S)*2,halo='#fff8ea',hp=o=>{ctx.beginPath();o.s.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]))};
   ctx.strokeStyle=ctx.fillStyle=halo;
-  for(const o of it){if(o.t==='ski'){hp(o);ctx.lineWidth=.095*S+ow;ctx.stroke()}else if(o.t==='limb'){hp(o);ctx.lineWidth=o.w*S+ow;ctx.stroke()}
+  for(const o of it){if(o.t==='ski'){ctx.lineWidth=ow;for(const[a,b]of[[o.sL,o.sR],[o.bL,o.bR],[o.sL,o.bL],[o.sR,o.bR]]){skiPath(a,b);ctx.fill();ctx.stroke()}}else if(o.t==='limb'){hp(o);ctx.lineWidth=o.w*S+ow;ctx.stroke()}
     else if(o.t==='pole'){hp(o);ctx.lineWidth=.028*S+ow*.7;ctx.stroke()}
     else{const q=o.s[0],r=(o.t==='head'?.15*1.1:o.r)*S+ow/2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill()}}
   for(const o of it){const far=o.d<ctr-.06,f=far?.8:1,pl=()=>{ctx.beginPath();o.s.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]))};
-    if(o.t==='ski'){pl();ctx.strokeStyle=C.skiOut;ctx.lineWidth=.095*S;ctx.stroke();ctx.strokeStyle=shade(C.ski,f);ctx.lineWidth=.055*S;ctx.stroke()}
+    if(o.t==='ski')drawSki(o,f)
     else if(o.t==='limb'){const w=o.w*S;pl();ctx.strokeStyle=shade(o.c,f);ctx.lineWidth=w;ctx.stroke();ctx.save();ctx.translate(-w*.16,-w*.16);pl();ctx.strokeStyle=shade(o.h,f);ctx.lineWidth=w*.42;ctx.stroke();ctx.restore()}
     else if(o.t==='pole'){pl();ctx.strokeStyle=C.pole;ctx.lineWidth=.028*S;ctx.stroke();const e=o.s[1];ctx.beginPath();ctx.arc(e[0],e[1],.04*S,0,7);ctx.fillStyle=C.pole;ctx.fill()}
     else if(o.t==='dot'){const q=o.s[0];ctx.beginPath();ctx.arc(q[0],q[1],o.r*S,0,7);ctx.fillStyle=shade(o.c,f);ctx.fill()}
