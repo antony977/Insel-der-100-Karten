@@ -313,6 +313,12 @@ function rig(P){const a=cur.a,g=P.grab,ja=a.g==='japan';
 function drawSkier(P){const it=rig(P),ctr=pw([P.x,P.y+.9,P.z])[2];
   for(const o of it){o.s=o.p.map(P2);o.d=o.s.reduce((a,q)=>a+q[2],0)/o.s.length+(o.b||0)}
   it.sort((a,b)=>a.d-b.d);ctx.lineCap=ctx.lineJoin='round';
+  // heller Rand: alle Formen zuerst etwas dicker in Creme, damit der Fahrer vor Tannen rauspoppt
+  const ow=Math.max(2.5,.04*S)*2,halo='#fff8ea',hp=o=>{ctx.beginPath();o.s.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]))};
+  ctx.strokeStyle=ctx.fillStyle=halo;
+  for(const o of it){if(o.t==='ski'){hp(o);ctx.lineWidth=.095*S+ow;ctx.stroke()}else if(o.t==='limb'){hp(o);ctx.lineWidth=o.w*S+ow;ctx.stroke()}
+    else if(o.t==='pole'){hp(o);ctx.lineWidth=.028*S+ow*.7;ctx.stroke()}
+    else{const q=o.s[0],r=(o.t==='head'?.15*1.1:o.r)*S+ow/2;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill()}}
   for(const o of it){const far=o.d<ctr-.06,f=far?.8:1,pl=()=>{ctx.beginPath();o.s.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]))};
     if(o.t==='ski'){pl();ctx.strokeStyle=C.skiOut;ctx.lineWidth=.095*S;ctx.stroke();ctx.strokeStyle=shade(C.ski,f);ctx.lineWidth=.055*S;ctx.stroke()}
     else if(o.t==='limb'){const w=o.w*S;pl();ctx.strokeStyle=shade(o.c,f);ctx.lineWidth=w;ctx.stroke();ctx.save();ctx.translate(-w*.16,-w*.16);pl();ctx.strokeStyle=shade(o.h,f);ctx.lineWidth=w*.42;ctx.stroke();ctx.restore()}
