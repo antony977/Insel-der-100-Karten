@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trick-Buch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Park-Crew-Ton, direkt und motivierend, aber mit echten Lern-Tipps.
+   IDEA: ein Rider-Notizbuch mit eingebauter 3D-Zeitlupe, wie eine Trick-Karte im Lift-Pass-Format.
+   PICTURE: der 3D-Skifahrer, der den gewählten Trick in Schleife zeigt.
+   COLOUR and TYPE: Nachtblau-Kopfband, Schnee-Weiß, Startnummer-Orange; Status-Ampel grau/gelb/orange/grün; Barlow Condensed 800 + Barlow.
+   LAYOUT: Kopf mit Fortschritt, links Viewer + Trick-Details, rechts Liste mit Filtern; mobil: Viewer, Details, Liste. */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f7,#0a1520);--card:light-dark(#ffffff,#12233a);--ink:light-dark(#0e2233,#e8eff6);--mute:light-dark(#566b80,#9fb2c6);--line:light-dark(#d9e2ea,#22374f);
+  --bib:#ff5a1f;--night:#0e2233;--s0:light-dark(#c3ced8,#3b4f66);--s1:#f5b524;--s2:#ff7a3d;--s3:#1fae78;--hl:light-dark(#fff1ea,#2a2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.top{background:var(--night);color:#eef4f9;padding:18px max(4vw,16px) 16px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(36px,5vw,52px)}.top h1 span{color:var(--bib)}
+.top p{margin:4px 0 0;color:#b8c8d8;font-size:15px}
+.prog{min-width:min(100%,340px);flex:1;max-width:460px}
+.prog .row{display:flex;justify-content:space-between;font:800 20px/1 'Barlow Condensed',sans-serif;margin-bottom:6px}
+.prog .row small{font:600 13px/1.4 Barlow,sans-serif;color:#b8c8d8;align-self:end}
+.bar{height:12px;border-radius:6px;background:#22374f;display:flex;overflow:hidden}
+.bar i{display:block;height:100%}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.viewer{position:relative;aspect-ratio:16/10;min-height:300px;border-radius:16px;overflow:hidden;background:#9fc0df;touch-action:pan-y;cursor:grab}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vtag{position:absolute;left:12px;top:12px;background:rgba(14,34,51,.78);color:#fff;border-radius:10px;padding:6px 12px;font:800 22px/1.1 'Barlow Condensed',sans-serif;pointer-events:none}
+.vtag small{display:block;font:600 13px/1.3 Barlow,sans-serif;color:#c9d6e3}
+.vctl{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.vctl button{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:rgba(14,34,51,.78);color:#fff;font:800 16px/1 'Barlow Condensed',sans-serif}
+.vctl button[aria-pressed=true]{background:var(--bib)}
+.vhint{position:absolute;left:12px;bottom:14px;color:#fff;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+.detail{margin-top:16px}
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+.dhead h2{font-size:clamp(32px,4vw,44px)}
+.meta{color:var(--mute);font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lv{display:inline-flex;gap:3px}.lv i{width:9px;height:9px;border-radius:50%;background:var(--s0)}.lv i.on{background:var(--bib)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 6px}
+.seg button{min-height:46px;border-radius:10px;border:2px solid var(--line);background:transparent;font:800 16px/1.05 'Barlow Condensed',sans-serif;padding:4px}
+.seg button[aria-pressed=true]{color:#fff;border-color:transparent}
+.seg button[data-s="0"][aria-pressed=true]{background:#7d8fa1}.seg button[data-s="1"][aria-pressed=true]{background:var(--s1);color:#2a1d00}
+.seg button[data-s="2"][aria-pressed=true]{background:var(--s2)}.seg button[data-s="3"][aria-pressed=true]{background:var(--s3)}
+.landed{color:var(--mute);font-size:14px;min-height:20px}
+.detail h3{font-size:22px;margin:18px 0 6px}
+.detail p{margin:0;max-width:70ch}
+.detail ol{margin:0;padding-left:22px;max-width:70ch}.detail li{margin-bottom:6px}
+.warn{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--hl);border-left:4px solid var(--bib);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border-radius:19px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--s0)}
+.dot.s1{background:var(--s1)}.dot.s2{background:var(--s2)}.dot.s3{background:var(--s3)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;font:16px/1.5 Barlow,sans-serif;padding:10px;resize:vertical}
+.list .search{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit;font:16px Barlow,sans-serif;padding:0 14px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.scroll .chip{flex:none}
+.next{margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--hl)}
+.next h3{font-size:20px;margin-bottom:8px}
+.grp h3{font-size:22px;margin:18px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.grp h3 small{font:600 14px Barlow,sans-serif;color:var(--mute)}
+.item{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:48px;padding:8px 10px;border-radius:10px;border:0;background:transparent;text-align:left}
+.item:hover{background:var(--bg)}.item[aria-current=true]{background:var(--hl);box-shadow:inset 3px 0 0 var(--bib)}
+.item b{font-weight:600}
+.empty{color:var(--mute);padding:12px 4px}
+.sync{font-size:13px;color:#b8c8d8}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.viewer{aspect-ratio:4/3.4}.seg button{font-size:15px}.vhint{display:none}}
+@media(prefers-reduced-motion:reduce){.viewer{cursor:default}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>Trick-<span>Buch</span></h1><p>Jeder Trick in 3D, mit Lern-Schritten. Hak ab, was du gelandet hast.</p></div>
+  <div class="prog"><div class="row"><span id="pTxt">0 von 0 gelandet</span><small id="sync">wird geladen …</small></div><div class="bar" id="pBar"></div></div>
+</div></header>
+<main>
+  <section>
+    <div class="viewer" id="viewer"><canvas id="cv"></canvas>
+      <div class="vtag" id="vtag">Trick</div>
+      <div class="vhint">Ziehen zum Drehen</div>
+      <div class="vctl"><button id="slow" aria-pressed="false">Zeitlupe</button><button id="pause" aria-pressed="false">Pause</button></div>
+    </div>
+    <article class="card detail" id="detail"></article>
+  </section>
+  <aside class="card list">
+    <input class="search" id="q" type="search" placeholder="Trick suchen, z. B. Cork" aria-label="Trick suchen">
+    <div class="scroll" id="cats"></div>
+    <div class="scroll" id="stats" style="padding-top:4px"></div>
+    <div class="next" id="next"></div>
+    <div id="items"></div>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=[['basics','Basics'],['grabs','Grabs'],['spins','Spins'],['offaxis','Off-Axis'],['flips','Flips'],['rails','Rails & Boxen']];
+const ST=['Noch nicht','Am Üben','Gelandet','Sitzt'];
+const D=[
+['switch','Switch fahren','basics',1,'Rückwärts fahren, mit Blick über die Schulter. Die Grundlage für alle 180er, 540er und Switch-Landungen.','Auf flachem Hang starten, Ski parallel, Gewicht mittig.|Kopf über die Schulter in Fahrtrichtung drehen und kleine Kurven fahren.|Abwechselnd über beide Schultern schauen, bis sich beide Seiten normal anfühlen.',[],{k:'ground'}],
+['ollie','Ollie','basics',1,'Absprung vom Tail ohne Kicker: Tails laden und abdrücken. Bringt Pop in jeden Sprung.','Im flachen Gelände leicht in die Knie gehen.|Gewicht kurz aufs Tail verlagern, bis sich die Ski biegen.|Explosiv abdrücken und die Knie in der Luft anziehen.',[],{k:'air',small:1}],
+['straight','Straight Air','basics',1,'Gerader Sprung über den Kicker, ruhig und kontrolliert in der Luft. Jeder Trick baut darauf auf.','Mit konstantem Speed anfahren, Oberkörper ruhig, Hände vorne.|Am Lip aktiv abspringen und dich nicht zurücklehnen.|Landung in den Knien abfedern, Blick nach vorne.',['ollie'],{k:'air'}],
+['nosebutter','Nose Butter','basics',2,'Gewicht auf die Skispitzen drücken, sodass die Tails abheben, und so über flaches Gelände gleiten.','Langsam auf flacher Piste fahren.|Schienbeine in die Schuhe drücken, bis die Tails abheben.|Balance halten und sauber zurück auf beide Ski kommen.',['switch'],{k:'butter',press:'nose',sp:0}],
+['butter180','Butter 180','basics',2,'Auf den Skispitzen pressen und dabei 180 Grad drehen, sodass du switch weiterfährst.','Nose Butter sicher beherrschen.|Im Press Schultern und Hüfte in die Drehrichtung führen.|Nach 180 Grad die Tails absetzen und switch rausfahren.',['nosebutter'],{k:'butter',press:'nose',sp:180}],
+['butter360','Butter 360','basics',3,'Eine ganze Drehung am Boden: Nose Butter in den Switch, dann auf dem Tail weiter bis vorwärts.','Butter 180 auf beide Seiten sicher.|Nach 180 Grad das Gewicht vom Nose aufs Tail wechseln.|Weiterdrehen bis vorwärts, dann flach aufsetzen.',['butter180'],{k:'butter',press:'nose',sp:360}],
+['safety','Safety Grab','grabs',2,'Die Hand greift den Ski auf der gleichen Seite unter dem Fuß an der Außenkante. Der einfachste und stabilste Grab.','Straight Air sicher und mit genug Luftzeit.|Knie in der Luft zur Brust ziehen, statt dich nach unten zu bücken.|Kurz greifen, loslassen und vor der Landung wieder öffnen.',['straight'],{k:'air',g:'safety'}],
+['mute','Mute Grab','grabs',2,'Die Hand greift den gegenüberliegenden Ski vor der Bindung an der Außenkante.','Mit dem Safety Grab das Knie-Anziehen üben.|Mit der Hand über das andere Knie greifen.|Oberkörper ruhig lassen, der Grab kommt durchs Anziehen der Beine.',['safety'],{k:'air',g:'mute'}],
+['tail','Tail Grab','grabs',2,'Die Hand greift das Ende des Skis auf der gleichen Seite hinter dem Körper.','Beim Absprung die Knie nach oben und die Ski leicht nach hinten ziehen.|Mit der Hand nach hinten unten greifen.|Nicht zurücklehnen, sonst landest du auf den Tails.',['safety'],{k:'air',g:'tail'}],
+['nose','Nose Grab','grabs',3,'Die Hand greift die Skispitze auf der gleichen Seite. Braucht viel Knie-Anziehen.','Viel Luftzeit, Knie stark zur Brust ziehen.|Skispitzen leicht nach oben zur Hand bringen.|Früh loslassen, damit die Spitzen zur Landung wieder runterkommen.',['safety'],{k:'air',g:'nose'}],
+['japan','Japan Grab','grabs',3,'Ein Mute Grab, bei dem die Ski hinter den Körper gezogen werden, sodass die Spitzen nach unten zeigen. Extrem stylisch.','Mute Grab sicher beherrschen.|Beim Greifen die Knie beugen und die Ski nach hinten ziehen.|Den Grab halten, aber rechtzeitig für die Landung öffnen.',['mute'],{k:'air',g:'japan'}],
+['truck','Truck Driver','grabs',3,'Beide Hände greifen gleichzeitig beide Skispitzen, wie ein Lenkrad.','Nose Grab auf einer Seite sicher.|Mit viel Pop abspringen und die Knie ganz hoch ziehen.|Beide Hände gleichzeitig zu den Spitzen bringen.',['nose'],{k:'air',g:'truck'}],
+['s180','180','spins',2,'Eine halbe Drehung in der Luft, Landung switch.','Switch fahren sicher.|Am Lip die Drehung mit den Schultern einleiten.|Blick über die Schulter zur Landung, Knie locker.',['straight','switch'],{k:'air',sp:180}],
+['s360','360','spins',2,'Eine ganze Drehung, Landung vorwärts. Der wichtigste Spin überhaupt.','180 auf deine Seite sicher.|Mit den Schultern ruhig, aber bestimmt eindrehen.|Der Kopf führt die Drehung, nach 270 Grad schon die Landung suchen.',['s180'],{k:'air',sp:360}],
+['s360mute','360 Mute','spins',3,'Ein 360 mit Mute Grab. Die erste richtige Kombo.','360 und Mute Grab einzeln sicher.|Erst die Drehung einleiten, dann greifen.|Grab vor der Landung loslassen.',['s360','mute'],{k:'air',sp:360,g:'mute'}],
+['sw360','Switch 360','spins',3,'Switch anfahren, eine ganze Drehung, Landung switch.','Switch Straight Airs sicher.|Beim Anfahren über die Schulter zum Lip schauen.|Die Drehung einleiten wie beim normalen 360.',['s360'],{k:'air',sp:360,sw:1}],
+['s540','540','spins',3,'Eineinhalb Drehungen, Landung switch.','360 sicher und mit genug Luftzeit.|Mehr Schulter-Rotation am Lip, Arme eng am Körper.|Bei etwa 450 Grad über die Schulter die Landung suchen.',['s360'],{k:'air',sp:540}],
+['s720','720','spins',4,'Zwei ganze Drehungen, Landung vorwärts.','540 sicher.|Größerer Kicker mit mehr Luftzeit.|Arme und Grab eng am Körper halten, damit du schneller drehst.',['s540'],{k:'air',sp:720}],
+['s900','900','spins',4,'Zweieinhalb Drehungen, Landung switch.','720 sicher und mit Reserve.|Stärker abspringen und die Rotation gleichmäßig aufbauen.|Ein Grab hilft, die Achse ruhig zu halten.',['s720'],{k:'air',sp:900}],
+['s1080','1080','spins',5,'Drei ganze Drehungen. Profi-Level.','900 sicher und konstant.|Großer Kicker mit viel Luftzeit.|Rotation eng halten und früh die Landung suchen.',['s900'],{k:'air',sp:1080}],
+['flat360','Flatspin 360','offaxis',4,'Eine flach gekippte Drehung, bei der dein Körper fast waagerecht in der Luft liegt.','360 sicher, Off-Axis-Gefühl auf Trampolin oder Airbag holen.|Am Lip die Schultern seitlich nach unten kippen.|Der Kopf führt, nicht zu stark kippen.',['s360'],{k:'air',sp:360,ax:'flat'}],
+['rodeo540','Rodeo 540','offaxis',4,'Rückwärts-Salto kombiniert mit Drehung, Landung switch.','Backflip und 540 einzeln sicher, zuerst auf dem Airbag.|Am Lip die Schulter nach hinten über die Seite führen.|Über die Schulter die Landung suchen.',['s540','backflip'],{k:'air',sp:540,ax:'rodeo'}],
+['misty540','Misty 540','offaxis',4,'Vorwärts-Salto mit Drehung, nach vorne über die Schulter eingeleitet. Landung switch.','Frontflip-Gefühl auf Trampolin oder Airbag holen.|Am Lip eine Schulter nach vorne unten führen.|Der Kopf zieht die Drehung, Knie eng.',['s540','frontflip'],{k:'air',sp:540,ax:'misty'}],
+['cork720','Cork 720','offaxis',4,'Off-Axis-Spin: Dein Körper kippt seitlich, sodass du kurz kopfüber bist. Landung vorwärts.','720 sicher, Off-Axis-Gefühl auf dem Airbag holen.|Am Lip die Schultern in die Drehrichtung nach unten kippen.|Ein Grab hilft, die Achse zu halten.',['s720','flat360'],{k:'air',sp:720,ax:'cork'}],
+['cork900','Cork 900','offaxis',5,'Cork mit zweieinhalb Drehungen, Landung switch.','Cork 720 konstant.|Mehr Pop und Rotation am Lip.|Früh öffnen und über die Schulter landen.',['cork720'],{k:'air',sp:900,ax:'cork'}],
+['dc1080','Double Cork 1080','offaxis',5,'Drei Drehungen auf gekippter Achse mit zwei Überkopf-Phasen. Wettkampf-Niveau.','Cork 900 sicher, viele Sessions auf dem Airbag.|Großer Kicker, starker Absprung.|Achse ruhig halten und nach dem zweiten Flip die Landung suchen.',['cork900'],{k:'air',sp:1080,ax:'dcork'}],
+['backflip','Backflip','flips',4,'Rückwärts-Salto über die Querachse. Zuerst auf Trampolin oder Airbag lernen.','Auf dem Trampolin den Backflip sicher stehen.|Auf dem Airbag-Kicker üben, gerader Absprung.|Brust nach oben, Knie anziehen, nach drei Vierteln die Landung suchen.',['straight'],{k:'air',fl:360}],
+['frontflip','Frontflip','flips',4,'Vorwärts-Salto. Die Landung ist blind, deshalb viel Airbag-Training.','Frontflip auf dem Trampolin sicher.|Am Lip die Hüfte hoch, Kopf runter.|Eng tucken, dann öffnen, sobald du den Boden siehst.',['straight'],{k:'air',fl:-360}],
+['box5050','50-50 Box','rails',1,'Gerade über eine breite Box gleiten, Ski parallel zur Box.','Flache, breite Box wählen.|Gerade anfahren, Gewicht mittig, Knie locker.|Bis zum Ende stehen bleiben, nicht vorher abspringen.',[],{k:'box'}],
+['rail5050','50-50 Rail','rails',2,'Wie auf der Box, aber auf einer schmalen Rail. Braucht mehr Balance.','50-50 Box sicher.|Mit wenig Speed und kleinem Pop auf die Rail.|Blick zum Ende der Rail, Arme zur Balance.',['box5050'],{k:'rail'}],
+['boxslide','Boxslide','rails',2,'Mit 90 Grad quer auf die Box springen und seitlich drüber rutschen.','50-50 Box sicher.|Auf die Box poppen und dabei die Ski quer drehen.|Gewicht mittig über beiden Ski, Oberkörper Richtung Ende.',['box5050'],{k:'box',on:90,out:0}],
+['railslide','Railslide','rails',3,'Quer über eine Rail rutschen, 90 Grad zur Fahrtrichtung.','Boxslide sicher.|Kleiner, präziser Pop direkt auf die Rail.|Knie locker, Schultern ruhig, gerade rausdrehen.',['boxslide','rail5050'],{k:'rail',on:90,out:0}],
+['nosepress','Nose Press','rails',3,'Auf der Box nur auf den Skispitzen gleiten, die Tails sind in der Luft.','Nose Butter auf der Piste sicher.|50-50 auf die Box, dann Gewicht nach vorne.|Press bis zum Ende halten, dann wieder flach machen.',['box5050','nosebutter'],{k:'box',press:'nose'}],
+['tailpress','Tail Press','rails',3,'Auf der Box nur auf den Tails gleiten, die Spitzen zeigen nach oben.','Gewicht nach hinten, ohne dich zurückzulehnen.|Auf der Box die Hüfte über die Tails schieben.|Arme nach vorne zur Balance.',['box5050'],{k:'box',press:'tail'}],
+['on270','270 On','rails',4,'Mit einer Dreivierteldrehung auf die Rail springen und quer weiterrutschen.','Railslide und 360 sicher.|Früh abspringen, damit du genug Zeit für die Drehung hast.|Die Rail beim Drehen nicht aus den Augen lassen.',['railslide','s360'],{k:'rail',on:270,out:360}],
+['out270','270 Out','rails',4,'Quer auf der Rail, dann mit einer Dreivierteldrehung rausspringen.','Railslide sicher.|Am Ende der Rail mit Pop abdrücken.|In die Drehung schauen und vorwärts landen.',['railslide','s360'],{k:'rail',on:90,out:360}],
+].map(([id,name,cat,lvl,what,how,pre,a])=>({id,name,cat,lvl,what,how:how.split('|'),pre,a}));
+const BY=Object.fromEntries(D.map(t=>[t.id,t]));
+
+/* ---------- Fortschritt ---------- */
+const LS='trickbuch-v1';let prog={};try{prog=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+const st=id=>Math.max(0,Math.min(3,+((prog[id]||{}).s)||0));
+let dbRef=null,saving=false,dirty=false,tmr=0;
+const setSync=t=>{$('sync').textContent=t};
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(prog))}catch(e){}}
+async function flush(){if(!dbRef)return;if(saving){dirty=true;return}saving=true;setSync('speichert …');
+  try{await dbRef.set({tricks:prog,v:1});setSync('gespeichert')}catch(e){setSync('nur auf diesem Gerät gespeichert')}saving=false;if(dirty){dirty=false;flush()}}
+function queue(){saveLocal();clearTimeout(tmr);tmr=setTimeout(flush,700);if(!dbRef)setSync('auf diesem Gerät gespeichert')}
+(async()=>{
+  if(!(window.claude&&claude.use)){setSync('auf diesem Gerät gespeichert');return}
+  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user&&await user.id();
+    if(!db||!id){setSync('auf diesem Gerät gespeichert');return}
+    dbRef=db.doc('data/users/'+id+'/progress');const to=setTimeout(()=>setSync('Sync hängt, lokal gespeichert'),10000);
+    dbRef.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(to);
+      if(s.exists){const d=s.data();if(d&&d.tricks&&typeof d.tricks==='object'&&!s.metadata.hasPendingWrites){prog=JSON.parse(JSON.stringify(d.tricks));saveLocal();render()}if(!s.metadata.fromCache)setSync('gespeichert')}
+      else if(!s.metadata.fromCache){setSync('gespeichert');if(Object.keys(prog).length)flush()}},
+      ()=>{clearTimeout(to);dbRef=null;setSync('auf diesem Gerät gespeichert')})}catch(e){setSync('auf diesem Gerät gespeichert')}
+})();
+
+/* ---------- UI ---------- */
+let sel=BY[location.hash.slice(1)]?location.hash.slice(1):'s360',cat='all',sf='all';
+const today=()=>{const d=new Date();return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
+const lv=n=>`<span class="lv" aria-label="Level ${n} von 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+const catName=c=>CATS.find(x=>x[0]===c)[1];
+function setStatus(id,s){const p=prog[id]||{};p.s=s;if(s>=2&&!p.d)p.d=today();if(s<2)delete p.d;prog[id]=p;queue();render()}
+function select(id){sel=id;history.replaceState(null,'','#'+id);render();setTrick(BY[id]);if(innerWidth<=900)$('viewer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+function render(){
+  const landed=D.filter(t=>st(t.id)>=2).length;$('pTxt').textContent=`${landed} von ${D.length} gelandet`;
+  $('pBar').innerHTML=[3,2,1].map(s=>{const n=D.filter(t=>st(t.id)===s).length;return`<i style="width:${n/D.length*100}%;background:var(--s${s})" title="${ST[s]}: ${n}"></i>`}).join('');
+  const t=BY[sel],s=st(t.id),p=prog[t.id]||{};
+  $('vtag').innerHTML=`${esc(t.name)}<small>${esc(catName(t.cat))}</small>`;
+  const warn=(t.cat==='offaxis'||t.cat==='flips')?'<div class="warn">Inverts und Off-Axis nur mit Airbag oder Trampolin, Helm und Coach üben. Nie allein ausprobieren.</div>':'';
+  $('detail').innerHTML=`<div class="dhead"><h2>${esc(t.name)}</h2><div class="meta">${esc(catName(t.cat))} · ${lv(t.lvl)}</div></div>
+    <div class="seg" role="group" aria-label="Status">${ST.map((n,i)=>`<button data-s="${i}" aria-pressed="${s===i}">${n}</button>`).join('')}</div>
+    <div class="landed">${s>=2&&p.d?'Gelandet am '+esc(p.d):s===1?'Bleib dran, jede Session zählt.':''}</div>
+    <p>${esc(t.what)}</p>${warn}
+    <h3>So lernst du ihn</h3><ol>${t.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol>
+    <h3>Vorher draufhaben</h3><div class="chips">${t.pre.length?t.pre.map(id=>`<button class="chip" data-go="${id}"><span class="dot s${st(id)}"></span>${esc(BY[id].name)}</button>`).join(''):'<span class="empty">Nichts, direkt loslegen.</span>'}</div>
+    <h3>Notizen</h3><textarea id="note" placeholder="z. B. Welcher Kicker, was hat geholfen, was noch hakt"></textarea>`;
+  $('note').value=typeof p.n==='string'?p.n:'';
+  $('cats').innerHTML=[['all','Alle'],...CATS].map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${cat===k}">${n}</button>`).join('');
+  $('stats').innerHTML=[['all','Jeder Status'],['open','Offen'],['1','Am Üben'],['done','Gelandet']].map(([k,n])=>`<button class="chip" data-sf="${k}" aria-pressed="${sf===k}">${n}</button>`).join('');
+  const nx=D.filter(t=>st(t.id)<2&&t.pre.every(id=>st(id)>=2)).sort((a,b)=>st(b.id)-st(a.id)||a.lvl-b.lvl).slice(0,4);
+  $('next').innerHTML=`<h3>Als Nächstes</h3><div class="chips">${nx.length?nx.map(t=>`<button class="chip" data-go="${t.id}"><span class="dot s${st(t.id)}"></span>${esc(t.name)}</button>`).join(''):'<span class="empty">Alles gelandet. Legende.</span>'}</div>`;
+  const q=$('q').value.trim().toLowerCase();
+  const ok=t=>(cat==='all'||t.cat===cat)&&(!q||t.name.toLowerCase().includes(q))&&(sf==='all'||sf==='open'&&st(t.id)===0||sf==='1'&&st(t.id)===1||sf==='done'&&st(t.id)>=2);
+  const html=CATS.map(([k,n])=>{const all=D.filter(t=>t.cat===k),vis=all.filter(ok);if(!vis.length)return'';
+    return`<div class="grp"><h3>${n}<small>${all.filter(t=>st(t.id)>=2).length}/${all.length}</small></h3>${vis.map(t=>`<button class="item" data-go="${t.id}" aria-current="${t.id===sel}"><span class="dot s${st(t.id)}"></span><b>${esc(t.name)}</b>${lv(t.lvl)}</button>`).join('')}</div>`}).join('');
+  $('items').innerHTML=html||'<p class="empty">Kein Trick passt zu deinem Filter.</p>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)select(b.dataset.go);else if(b.dataset.s!=null&&b.closest('.seg'))setStatus(sel,+b.dataset.s);
+  else if(b.dataset.cat){cat=b.dataset.cat;render()}else if(b.dataset.sf){sf=b.dataset.sf;render()}});
+$('q').addEventListener('input',render);
+document.addEventListener('input',e=>{if(e.target.id==='note'){const p=prog[sel]||{s:0};p.n=e.target.value.slice(0,2000);prog[sel]=p;queue()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(BY[h]&&h!==sel){sel=h;render();setTrick(BY[h])}});
+render();
+
+/* ---------- 3D-Viewer ---------- */
+let setTrick=()=>{};
+if(window.THREE){
+THREE.ColorManagement.legacyMode=false;
+const T=THREE,TAU=Math.PI*2,vEl=$('viewer'),cv=$('cv');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.toneMapping=T.ACESFilmicToneMapping;R.outputEncoding=T.sRGBEncoding;
+const scene=new T.Scene();{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#2a5c98');gr.addColorStop(.6,'#8cb5dc');gr.addColorStop(1,'#e3ecf4');g.fillStyle=gr;g.fillRect(0,0,2,256);const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;scene.background=tx}
+scene.fog=new T.Fog(0xdde8f2,35,90);
+const cam=new T.PerspectiveCamera(42,1,.1,300);
+scene.add(new T.HemisphereLight(0xd3e6ff,0x6a7f9e,.8));const sun=new T.DirectionalLight(0xfff0dc,2.1);sun.position.set(12,20,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:60});sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun);
+const snow=new T.MeshStandardMaterial({color:0xf6f9fc,roughness:.9}),metal=new T.MeshStandardMaterial({color:0xb7c2cd,metalness:.85,roughness:.25}),pipe=new T.MeshStandardMaterial({color:0x2b7bff,roughness:.5}),
+  kickM=new T.MeshStandardMaterial({color:0xfafcff,roughness:.75});
+const prof=z=>z>-6?0:-(-z-6)*.5+(z>-8?((z+8)/2)**2*.5:0);
+function ground(fn){const g=new T.PlaneGeometry(60,80,1,160);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,fn(p.getZ(i)-10));g.translate(0,0,-10);g.computeVertexNormals();const m=new T.Mesh(g,snow);m.receiveShadow=true;scene.add(m);return m}
+const gJump=ground(prof),gFlat=ground(()=>0);
+const kicker=(()=>{const sh=new T.Shape();sh.moveTo(5,0);for(let i=0;i<=16;i++){const z=5-5*i/16;sh.lineTo(z,1.4*((5-z)/5)**1.7)}sh.lineTo(0,0);
+  const g=new T.ExtrudeGeometry(sh,{depth:3.2,bevelEnabled:false,curveSegments:16});g.rotateY(-Math.PI/2);g.translate(1.6,0,0);const m=new T.Mesh(g,kickM);m.castShadow=m.receiveShadow=true;scene.add(m);
+  const dye=new T.Mesh(new T.BoxGeometry(3.2,.05,.25),new T.MeshStandardMaterial({color:0x2b7bff}));dye.position.set(0,1.42,.12);m.add(dye);dye.position.set(0,1.42,.12);return m})();
+kicker.children[0].position.set(0,1.4,.1);
+const rail=new T.Group(),box=new T.Group();
+{const r=new T.Mesh(new T.CylinderGeometry(.06,.06,10,16),metal);r.rotation.x=Math.PI/2;r.position.set(0,.8,-2);r.castShadow=true;rail.add(r);
+  for(const z of[2,-6]){const l=new T.Mesh(new T.BoxGeometry(.12,.8,.12),pipe);l.position.set(0,.4,z);l.castShadow=true;rail.add(l);const f=new T.Mesh(new T.BoxGeometry(.8,.06,.8),pipe);f.position.set(0,.03,z);rail.add(f)}
+  const b=new T.Mesh(new T.BoxGeometry(.9,.4,10),pipe);b.position.set(0,.2,-2);b.castShadow=b.receiveShadow=true;box.add(b);const top=new T.Mesh(new T.BoxGeometry(.92,.04,10),metal);top.position.set(0,.42,-2);box.add(top);
+  const ramp=new T.Mesh(new T.BoxGeometry(.9,.5,2.2),kickM);ramp.position.set(0,.05,4.05);ramp.rotation.x=-.2;ramp.receiveShadow=true;box.add(ramp)}
+scene.add(rail,box);
+// Bäume als Kulisse
+{const tr=new T.MeshStandardMaterial({color:0x1d4a39,roughness:.95,flatShading:true}),cap=new T.MeshStandardMaterial({color:0xf3f7fb,flatShading:true});
+  for(let i=0;i<26;i++){const a=i*2.4,x=(i%2?1:-1)*(9+(i*7%11)),z=12-i*3.4,g=new T.Group();for(let j=0;j<4;j++){const c=new T.Mesh(new T.ConeGeometry(1.5-j*.3,1.8,9),j===3?cap:tr);c.position.y=1.2+j*.9;c.castShadow=true;g.add(c)}
+    g.position.set(x,prof(z),z);g.scale.setScalar(.9+(i%5)*.15);g.rotation.y=a;scene.add(g)}}
+
+/* Skifahrer: Baggy-Outfit + Twin-Tips, Arme per IK */
+const UP=new T.Vector3(0,1,0),_t=new T.Vector3();
+function baggy(r1,r2,len,seg=16){const g=new T.CylinderGeometry(r1,r2,len,seg,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),f=1+.07*Math.sin(a*5+y*11)+.04*Math.sin(y*27+a*2);p.setX(i,x*f);p.setZ(i,z*f)}g.computeVertexNormals();g.userData.len=len;return g}
+function place(m,a,b){const d=_t.subVectors(b,a),l=d.length();m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(UP,d.normalize());m.scale.set(1,l/m.geometry.userData.len,1)}
+function skiTex(){const c=document.createElement('canvas');c.width=64;c.height=512;const g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,64,512);g.fillStyle='#ff5a1f';
+  for(let i=0;i<7;i++){g.beginPath();g.moveTo(0,40+i*64);g.lineTo(64,10+i*64);g.lineTo(64,34+i*64);g.lineTo(0,64+i*64);g.fill()}g.fillStyle='#0e2233';g.fillRect(26,0,12,512);g.fillStyle='#16b3a3';g.fillRect(0,0,64,26);g.fillRect(0,486,64,26);
+  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+function twinTip(){const g=new T.BoxGeometry(.12,.028,1.82,2,1,36),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),az=Math.abs(z),e=Math.max(0,(az-.6)/.31);p.setY(i,p.getY(i)+e*e*.13);
+  const w=az>.78?Math.sqrt(Math.max(.15,1-((az-.78)/.13)**2)):1;p.setX(i,p.getX(i)*(az<.2?.9:1)*w)}g.computeVertexNormals();return g}
+const M=(c,r=.85)=>new T.MeshStandardMaterial({color:c,roughness:r}),V=(x,y,z)=>new T.Vector3(x,y,z);
+const sk=(()=>{const root=new T.Group(),rot=new T.Group(),inner=new T.Group(),lower=new T.Group(),torso=new T.Group();root.add(rot);rot.position.y=.9;rot.add(inner);inner.position.y=-.9;inner.add(lower,torso);
+  const jacket=M(0xff6a2b),jacket2=M(0xe0521c),pants=M(0x2a2f38,.95),hood=M(0x8b96a3,.95),boot=M(0x3b4049,.6),glove=M(0x1a1d22),gaiter=M(0x14171c),helmet=M(0xf3f4f2,.35),
+    gold=new T.MeshStandardMaterial({color:0xffb347,metalness:.85,roughness:.15,emissive:0x3a1d00,side:T.DoubleSide}),skiM=new T.MeshStandardMaterial({map:skiTex(),roughness:.35});
+  const add=(par,g,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;par.add(o);return o};
+  const skis=[];
+  for(const sx of[-1,1]){const x=sx*.16;skis.push(add(lower,twinTip(),skiM,x,.03,0));add(lower,new T.BoxGeometry(.1,.05,.36),glove,x,.07,.02);
+    add(lower,new T.CapsuleGeometry(.085,.2,4,10),boot,x,.15,-.02,Math.PI/2).scale.set(1.15,1,1);
+    const A=V(x,.12,.02),K=V(x*1.08,.56,-.17),Hp=V(x*.75,.9,.04),l1=new T.Mesh(baggy(.165,.15,.6),pants),l2=new T.Mesh(baggy(.15,.165,.45),pants);
+    l1.castShadow=l2.castShadow=true;lower.add(l1,l2);place(l1,V(A.x,A.y-.06,A.z),K);place(l2,K,Hp);add(lower,new T.SphereGeometry(.15,14,10),pants,K.x,K.y,K.z)}
+  torso.position.set(0,.88,.03);
+  const pr=[[.001,-.2],[.27,-.2],[.3,-.15],[.29,.05],[.275,.25],[.27,.4],[.235,.52],[.13,.6],[.001,.62]].map(([r,y])=>new T.Vector2(r,y)),jg=new T.LatheGeometry(pr,28),jp=jg.attributes.position;
+  for(let i=0;i<jp.count;i++){const x=jp.getX(i),y=jp.getY(i),z=jp.getZ(i),a=Math.atan2(z,x),f=1+.045*Math.sin(a*6+y*14)+.03*Math.sin(y*30);jp.setX(i,x*f*1.05);jp.setZ(i,z*f*.86)}jg.computeVertexNormals();
+  add(torso,jg,jacket,0,0,0);add(torso,new T.TorusGeometry(.27,.035,8,28),jacket2,0,-.19,0,Math.PI/2).scale.set(1.05,.86,1);add(torso,new T.BoxGeometry(.02,.7,.01),jacket2,0,.2,-.245,.08);
+  add(torso,new T.SphereGeometry(.17,16,12),hood,0,.54,.15).scale.set(1.1,.6,.8);add(torso,new T.CylinderGeometry(.1,.12,.1,14),gaiter,0,.6,-.02);add(torso,new T.SphereGeometry(.14,18,14),gaiter,0,.72,-.03);
+  add(torso,new T.SphereGeometry(.163,24,16,0,TAU,0,Math.PI*.56),helmet,0,.74,-.02);add(torso,new T.CylinderGeometry(.17,.16,.11,28,1,true,Math.PI*.12,Math.PI*.76),gold,0,.72,-.035,0,Math.PI,0);
+  add(torso,new T.TorusGeometry(.162,.014,6,28),glove,0,.73,-.02,Math.PI/2);
+  const arms={};for(const sx of[-1,1]){const S=V(sx*.26,.48,0);add(torso,new T.SphereGeometry(.11,12,10),jacket,S.x,S.y,S.z);const up=new T.Mesh(baggy(.105,.1,.36,14),jacket),fo=new T.Mesh(baggy(.1,.095,.34,14),jacket),hd=add(torso,new T.SphereGeometry(.075,12,10),glove,0,0,0);
+    up.castShadow=fo.castShadow=true;torso.add(up,fo);arms[sx]={S,up,fo,hd,sx}}
+  scene.add(root);return{root,rot,lower,torso,skis,arms}})();
+const _a=new T.Vector3(),_b=new T.Vector3(),_c=new T.Vector3(),_d=new T.Vector3();
+function ik(arm,tg){const a=.36,b=.34,d=_a.subVectors(tg,arm.S);let L=d.length();const mx=(a+b)*.98;if(L>mx){d.multiplyScalar(mx/L);L=mx}const T2=_b.copy(arm.S).add(d),dir=d.normalize();
+  const x=(a*a-b*b+L*L)/(2*L),h=Math.sqrt(Math.max(0,a*a-x*x)),hint=_c.set(arm.sx*.7,-.15,.45);hint.addScaledVector(dir,-hint.dot(dir)).normalize();
+  const E=_d.copy(arm.S).addScaledVector(dir,x).addScaledVector(hint,h);place(arm.up,arm.S,E);place(arm.fo,E.clone(),T2);arm.hd.position.copy(T2)}
+const GR={safety:[[1,1,.05,1]],mute:[[1,-1,-.3,1]],tail:[[1,1,.8,0]],nose:[[1,1,-.8,0]],japan:[[1,-1,-.25,1]],truck:[[1,1,-.8,0],[-1,-1,-.8,0]]};
+
+/* Animation */
+let cur=D[0],tt=0,paused=false,slow=false,orbit=.7,drag=null;
+const AX={cork:[0,Math.cos(.8),Math.sin(.8)],dcork:[0,Math.cos(1.05),Math.sin(1.05)],flat:[0,Math.cos(1.3),Math.sin(1.3)],rodeo:[Math.sin(1),Math.cos(1),0],misty:[-Math.sin(1),Math.cos(1),0]};
+const qA=new T.Quaternion(),qB=new T.Quaternion(),qY=new T.Quaternion(),qP=new T.Quaternion(),ax=new T.Vector3(),X=new T.Vector3(1,0,0);
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+setTrick=t=>{cur=t;tt=0;const k=t.a.k;gJump.visible=kicker.visible=k==='air';gFlat.visible=k!=='air';rail.visible=k==='rail';box.visible=k==='box'};
+function pose(){const a=cur.a,k=a.k;let x=0,y=0,z=0,yaw=0,pitch=0,press=0,grab=0,air=null;qA.identity();
+  if(k==='air'){const L=a.small?.55:1.4,v=12/1.4;const tA=1.0,tL=tA+L;yaw=a.sw?Math.PI:0;
+    if(tt<tA){z=(tA-tt)*v;y=z<5?1.4*((5-z)/5)**1.7:0;pitch=z<5?-Math.atan(1.4*1.7/5*((5-z)/5)**.7):0;pitch=-pitch}
+    else if(tt<tL){const u=tt-tA,p=ss(.04,.92,u/L);z=-u*v*(a.small?.5:1);const vy=a.small?2.2:3.72;y=1.4+vy*u-4.9*u*u;if(a.small)y=Math.max(y,0);air=p;
+      if(a.sp||a.fl){const sp=(a.sp||0)*Math.PI/180*p;if(a.ax){ax.fromArray(AX[a.ax]).normalize();qA.setFromAxisAngle(ax,sp)}else qA.setFromAxisAngle(UP,sp);if(a.fl)qA.multiply(qB.setFromAxisAngle(X,a.fl*Math.PI/180*p))}
+      grab=a.g?ss(.1,.3,u/L)*(1-ss(.72,.9,u/L)):0;pitch=.25*(1-u/L)-.4*(u/L)}
+    else{const u=tt-tL;z=-(a.small?.55*v*.5:12)-u*v;y=a.small?0:prof(z);yaw+=(a.sp||0)*Math.PI/180;pitch=a.small?0:-.46}
+    if(a.small&&tt<tA){y=0;pitch=0}}
+  else if(k==='rail'||k==='box'){const top=k==='rail'?.86:.44,on=(a.on||0)*Math.PI/180,out=(a.out!=null?a.out:a.on||0)*Math.PI/180;
+    if(tt<.7){z=9-tt/.7*4.5}else if(tt<.95){const u=(tt-.7)/.25;z=4.5-u*1.5;y=top*u+Math.sin(u*Math.PI)*(k==='rail'?.35:.2);yaw=on*ss(0,1,u)}
+    else if(tt<2.45){const u=(tt-.95)/1.5;z=3-u*9.6;y=top;yaw=on;press=a.press==='nose'?-1:a.press==='tail'?1:0;press*=ss(0,.15,u)*(1-ss(.85,1,u))}
+    else if(tt<2.8){const u=(tt-2.45)/.35;z=-6.6-u*2.4;y=top*(1-u)+Math.sin(u*Math.PI)*.3;yaw=on+(out-on)*ss(0,1,u)}
+    else{z=-9-(tt-2.8)*6;yaw=out}}
+  else if(k==='butter'){const sp=(a.sp||0)*Math.PI/180;if(tt<.6)z=6-tt/.6*4;else if(tt<2.4){const u=(tt-.6)/1.8;z=2-u*5;press=-ss(0,.15,u)*(1-ss(.85,1,u));yaw=sp*ss(.15,.85,u);if(sp>=TAU&&u>.5)press=-press}else{z=-3-(tt-2.4)*4;yaw=sp}}
+  else{z=8-tt*5;x=Math.sin(tt*2.2)*.9;yaw=Math.PI+Math.cos(tt*2.2)*.35}
+  return{x,y,z,yaw,pitch,press,grab,air}}
+const dur=()=>{const k=cur.a.k;return k==='air'?(cur.a.small?3.2:3.9):k==='butter'?3.8:k==='ground'?3.4:4.0};
+function frame(dt){if(!paused)tt+=dt*(slow?.35:1);if(tt>dur())tt=0;const P=pose(),a=cur.a;
+  sk.root.position.set(P.x,P.y,P.z);sk.root.quaternion.setFromAxisAngle(UP,P.yaw).multiply(qP.setFromAxisAngle(X,P.pitch));
+  sk.rot.quaternion.copy(qA).multiply(qB.setFromAxisAngle(X,P.press*.3));sk.rot.position.y=.9;
+  const g=P.grab,ja=a.g==='japan';sk.lower.position.set(0,.42*g,ja?.18*g:0);sk.lower.rotation.x=ja?-.7*g:0;
+  sk.torso.rotation.x=-.3-.55*g-(P.air!=null&&!a.g?.15:0)+P.press*-.15;sk.torso.position.y=.88-.12*g;
+  sk.root.updateMatrixWorld(true);
+  for(const sx of[-1,1]){const arm=sk.arms[sx],def=V(sx*.33,.14,-.36);let tg=def;
+    const spec=a.g&&GR[a.g].find(s=>s[0]===sx);
+    if(spec&&g>0){const ski=sk.skis[spec[1]===1?(sx>0?1:0):(sx>0?0:1)],out=(ski.position.x>0?1:-1)*.06*spec[3];const w=ski.localToWorld(V(out,.03,spec[2]));const loc=sk.torso.worldToLocal(w);tg=def.lerp(loc,g)}
+    else if(P.air!=null&&!a.g)tg=V(sx*.42,.3,-.25);
+    ik(arm,tg)}
+  const ctr=a.k==='air'?V(0,.8,-3):V(0,.6,0);const tgt=ctr.lerp(V(P.x,P.y+.8,P.z),a.k==='air'?.72:.5);
+  if(!drag&&!matchMedia('(prefers-reduced-motion:reduce)').matches)orbit+=dt*.12;const r=a.k==='air'?(a.small?7:10.5):8;
+  cam.position.set(tgt.x+Math.sin(orbit)*r,tgt.y+r*.32,tgt.z+Math.cos(orbit)*r);cam.lookAt(tgt);R.render(scene,cam)}
+function size(){const w=vEl.clientWidth,h=vEl.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(vEl);
+let last=performance.now(),vis=true;const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting});io.observe(vEl);
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(vis&&!document.hidden)frame(dt);requestAnimationFrame(loop)}
+vEl.addEventListener('pointerdown',e=>{drag={x:e.clientX,o:orbit};vEl.setPointerCapture(e.pointerId)});
+vEl.addEventListener('pointermove',e=>{if(drag)orbit=drag.o-(e.clientX-drag.x)*.01});
+['pointerup','pointercancel'].forEach(n=>vEl.addEventListener(n,()=>{drag=null}));
+$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Weiter':'Pause'};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+setTrick(BY[sel]);size();requestAnimationFrame(loop);
+}else{$('viewer').insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 12px 12px;color:#fff">3D-Ansicht konnte nicht geladen werden.</p>')}
+}
+</script>
+</body>
+</html>
