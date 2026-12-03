@@ -117,11 +117,11 @@ const D=[
 ['nosebutter','Nose Butter','basics',2,'Gewicht auf die Skispitzen drücken, sodass die Tails abheben, und so über flaches Gelände gleiten.','Langsam auf flacher Piste fahren.|Schienbeine in die Schuhe drücken, bis die Tails abheben.|Balance halten und sauber zurück auf beide Ski kommen.',['switch'],{k:'butter',press:'nose',sp:0}],
 ['butter180','Butter 180','basics',2,'Auf den Skispitzen pressen und dabei 180 Grad drehen, sodass du switch weiterfährst.','Nose Butter sicher beherrschen.|Im Press Schultern und Hüfte in die Drehrichtung führen.|Nach 180 Grad die Tails absetzen und switch rausfahren.',['nosebutter'],{k:'butter',press:'nose',sp:180}],
 ['butter360','Butter 360','basics',3,'Eine ganze Drehung am Boden: Nose Butter in den Switch, dann auf dem Tail weiter bis vorwärts.','Butter 180 auf beide Seiten sicher.|Nach 180 Grad das Gewicht vom Nose aufs Tail wechseln.|Weiterdrehen bis vorwärts, dann flach aufsetzen.',['butter180'],{k:'butter',press:'nose',sp:360}],
-['safety','Safety Grab','grabs',2,'Die Hand greift den Ski auf der gleichen Seite unter dem Fuß an der Außenkante. Der einfachste und stabilste Grab.','Straight Air sicher und mit genug Luftzeit.|Knie in der Luft zur Brust ziehen, statt dich nach unten zu bücken.|Kurz greifen, loslassen und vor der Landung wieder öffnen.',['straight'],{k:'air',g:'safety'}],
-['mute','Mute Grab','grabs',2,'Die Hand greift den gegenüberliegenden Ski vor der Bindung an der Außenkante.','Mit dem Safety Grab das Knie-Anziehen üben.|Mit der Hand über das andere Knie greifen.|Oberkörper ruhig lassen, der Grab kommt durchs Anziehen der Beine.',['safety'],{k:'air',g:'mute'}],
+['safety','Safety Grab','grabs',2,'Die Hand greift den Ski auf der gleichen Seite an der Außenkante direkt unter dem Schuh. Der einfachste und stabilste Grab.','Straight Air sicher und mit genug Luftzeit.|Knie in der Luft zur Brust ziehen, statt dich nach unten zu bücken.|Kurz greifen, loslassen und vor der Landung wieder öffnen.',['straight'],{k:'air',g:'safety'}],
+['mute','Mute Grab','grabs',2,'Die Hand greift quer über den Körper den anderen Ski an der Außenkante, kurz vor der Bindung. Die Skis werden dabei gekreuzt.','Mit dem Safety Grab das Knie-Anziehen üben.|Mit der Hand über das andere Knie greifen und den Ski zur Hand ziehen.|Skis bewusst kreuzen und den Oberkörper leicht in den Grab drehen.',['safety'],{k:'air',g:'mute'}],
 ['tail','Tail Grab','grabs',2,'Die Hand greift das Ende des Skis auf der gleichen Seite hinter dem Körper.','Beim Absprung die Knie nach oben und die Ski leicht nach hinten ziehen.|Mit der Hand nach hinten unten greifen.|Nicht zurücklehnen, sonst landest du auf den Tails.',['safety'],{k:'air',g:'tail'}],
 ['nose','Nose Grab','grabs',3,'Die Hand greift die Skispitze auf der gleichen Seite. Braucht viel Knie-Anziehen.','Viel Luftzeit, Knie stark zur Brust ziehen.|Skispitzen leicht nach oben zur Hand bringen.|Früh loslassen, damit die Spitzen zur Landung wieder runterkommen.',['safety'],{k:'air',g:'nose'}],
-['japan','Japan Grab','grabs',3,'Ein Mute Grab, bei dem die Ski hinter den Körper gezogen werden, sodass die Spitzen nach unten zeigen. Extrem stylisch.','Mute Grab sicher beherrschen.|Beim Greifen die Knie beugen und die Ski nach hinten ziehen.|Den Grab halten, aber rechtzeitig für die Landung öffnen.',['mute'],{k:'air',g:'japan'}],
+['japan','Japan Grab','grabs',3,'Die Hand greift hinter dem Knie durch an die Innenkante des anderen Skis, hinter der Bindung. Das gegriffene Bein wird stark angewinkelt und nach hinten gezogen. Extrem stylisch.','Mute Grab sicher beherrschen.|Das Bein mit dem gegriffenen Ski stark anwinkeln und den Fuß nach hinten ziehen.|Mit der Hand hinter dem Knie durch an die Innenkante greifen, rechtzeitig für die Landung öffnen.',['mute'],{k:'air',g:'japan'}],
 ['truck','Truck Driver','grabs',3,'Beide Hände greifen gleichzeitig beide Skispitzen, wie ein Lenkrad.','Nose Grab auf einer Seite sicher.|Mit viel Pop abspringen und die Knie ganz hoch ziehen.|Beide Hände gleichzeitig zu den Spitzen bringen.',['nose'],{k:'air',g:'truck'}],
 ['s180','180','spins',2,'Eine halbe Drehung in der Luft, Landung switch.','Switch fahren sicher.|Am Lip die Drehung mit den Schultern einleiten.|Blick über die Schulter zur Landung, Knie locker.',['straight','switch'],{k:'air',sp:180}],
 ['s360','360','spins',2,'Eine ganze Drehung, Landung vorwärts. Der wichtigste Spin überhaupt.','180 auf deine Seite sicher.|Mit den Schultern ruhig, aber bestimmt eindrehen.|Der Kopf führt die Drehung, nach 270 Grad schon die Landung suchen.',['s180'],{k:'air',sp:360}],
@@ -240,7 +240,7 @@ let jump=true;const gY=z=>jump?knuck(z):0;
 
 /* Projektion: leicht gedrehte, leicht erhöhte Seitenansicht + schräger Hang */
 let W=300,H=200,S=60,camX=0,camY=0,snap=true;
-const CV=.42,EL=.24,TILT=.1,cC=Math.cos(CV),sC=Math.sin(CV),cE=Math.cos(EL),sE=Math.sin(EL),cT=Math.cos(TILT),sT=Math.sin(TILT);
+const CV=-.55,EL=.24,TILT=.1,cC=Math.cos(CV),sC=Math.sin(CV),cE=Math.cos(EL),sE=Math.sin(EL),cT=Math.cos(TILT),sT=Math.sin(TILT);
 const pw=p=>{const c=p[0]*cC+p[2]*sC;return[p[0]*sC-p[2]*cC,p[1]*cE-c*sE,c]};
 const px=(sx,sy,par=1)=>{const dx=(sx-camX)*S*par,dy=-(sy-camY)*S*par;return[W/2+dx*cT-dy*sT,H*.5+dx*sT+dy*cT]};
 const P2=p=>{const q=pw(p),r=px(q[0],q[1]);r[2]=q[2];return r};
@@ -274,45 +274,87 @@ function buildSprites(){midSpr=[0,1,2,3].map(i=>makeTree(S*4.6,40+i*29,NEAR));co
 /* Bewegungsablauf je Trick */
 let cur=D[0],tt=0,paused=false,slow=false,drag=null,lastPh='',parts=[],trail=[];
 const AX={cork:{h:[0,0,1],f:360},dcork:{h:[0,0,1],f:720},flat:{h:[0,0,1],amp:1.15},rodeo:{h:[1,0,0],f:360},misty:{h:[1,0,0],f:-360}};
-const GR={safety:[[1,1,.05,1]],mute:[[1,-1,-.3,1]],tail:[[1,1,.8,0]],nose:[[1,1,-.8,0]],japan:[[1,-1,-.25,1]],truck:[[1,1,-.8,0],[-1,-1,-.8,0]]};
-function pose(){const a=cur.a,k=a.k;let x=0,y=0,z=0,yaw=0,pitch=0,press=0,grab=0,air=null,R=I3,ph='',land=-1;
-  if(k==='air'){const sm=!!a.small,L=sm?.55:1.4,v=12/1.4,tA=1,tL=tA+L,vy=sm?2.2:(knuck(-12)-1.4+4.9*L*L)/L;yaw=a.sw?Math.PI:0;
-    if(tt<tA){z=(tA-tt)*v;if(!sm&&z<5){const q=(5-z)/5;y=1.4*q**1.7;pitch=Math.atan(1.4*1.7/5*q**.7)}ph=tt<tA-.2?'Anfahrt':'Absprung'}
-    else if(tt<tL){const u=tt-tA,f=u/L,p=ss(.04,.92,f);z=-u*v*(sm?.5:1);y=(sm?0:1.4)+vy*u-4.9*u*u;if(sm)y=Math.max(0,y);air=p;
-      R=Ry((a.sp||0)*Math.PI/180*p);if(a.ax){const o=AX[a.ax];R=mm(R,Rax(o.h,o.amp?o.amp*Math.sin(Math.PI*p):o.f*Math.PI/180*p))}if(a.fl)R=mm(R,Rx(a.fl*Math.PI/180*p));
-      grab=a.g?ss(.1,.3,f)*(1-ss(.72,.9,f)):0;pitch=sm?0:.44*(1-f)-.46*f;ph=grab>.5?'Grab halten':'In der Luft'}
-    else{land=tt-tL;z=(sm?-L*v*.5:-12)-land*v;y=sm?0:knuck(z);yaw+=(a.sp||0)*Math.PI/180;pitch=sm?0:-.46;ph='Landung'}}
+/* Grabs (Freeski-Definitionen): [Hand (1=rechts,-1=links), Ski, Position entlang Ski (- = vorne), Kante (1=außen,-1=innen,0=Ende)]
+   + Körperform: Tuck, Vorlage, Oberkörper-Drehung, Ski-Tweaks (Kreuzen, Neigen) und Fuß-Positionen */
+const Rz=a=>{const c=Math.cos(a),s=Math.sin(a);return[[c,-s,0],[s,c,0],[0,0,1]]};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const GDEF={
+  safety:{tuck:.85,lean:.25,twist:-.1,hands:[[1,1,.02,1]]},                                                   // gleiche Hand, gleicher Ski, außen unter dem Schuh
+  mute:{tuck:.8,lean:.35,twist:.3,hands:[[1,-1,-.22,1]],yaw:{'-1':-.42,'1':.24},ank:{'-1':[-.04,.58,-.06]}},    // andere Hand, anderer Ski, außen vor der Bindung, Ski gekreuzt
+  japan:{tuck:.7,lean:.4,twist:-.25,hands:[[1,-1,.2,-1]],pitch:{'-1':-.8,'1':.05},ank:{'-1':[-.06,.66,.44],'1':[.17,.28,-.06]}}, // hinter dem Knie durch, Innenkante hinter der Bindung, Bein angewinkelt
+  tail:{tuck:.7,lean:.15,twist:-.3,hands:[[1,1,.84,0]],pitch:{'-1':-.3,'1':-.45}},                               // gleiche Hand, Skiende
+  nose:{tuck:.9,lean:.45,twist:.15,hands:[[1,1,-.84,0]],pitch:{'-1':.4,'1':.55}},                                // gleiche Hand, Skispitze
+  truck:{tuck:1,lean:.5,twist:0,hands:[[1,1,-.84,0],[-1,-1,-.84,0]],pitch:{'-1':.55,'1':.55}}};                // beide Hände, beide Spitzen
+function pose(){const a=cur.a,k=a.k,dir=Math.sign(a.sp||0)||1;
+  const o={x:0,y:0,z:0,yaw:0,R:I3,bodyPitch:0,crouch:.35,tuck:0,lean:.3,torsoYaw:0,arms:'ride',grab:0,skiPitch:0,press:0,ph:'',land:-1,air:null};
+  const absorb=l=>.35+.45*ss(0,.06,l)*(1-ss(.1,.65,l));
+  if(k==='air'){const sm=!!a.small,L=sm?.55:1.4,v=12/1.4,tA=1,tL=tA+L,vy=sm?2.4:(knuck(-12)-1.4+4.9*L*L)/L,y0=a.sw?Math.PI:0,yE=y0+(a.sp||0)*Math.PI/180,lipP=Math.atan(1.4*1.7/5);o.yaw=y0;
+    if(tt<tA){o.z=(tA-tt)*v;let kp=0;if(!sm&&o.z<5){const q=(5-o.z)/5;o.y=1.4*q**1.7;kp=Math.atan(1.4*1.7/5*q**.7)}
+      o.skiPitch=kp*Math.cos(y0)+(sm?.3*ss(tA-.12,tA,tt):0);o.bodyPitch=kp*.2;
+      o.crouch=.35+.4*ss(tA-.34,tA-.1,tt)-.75*ss(tA-.1,tA,tt);            // vor dem Lip komprimieren, dann Pop
+      if(a.sp)o.torsoYaw=-dir*.55*ss(tA-.55,tA-.1,tt);                    // Ausholen gegen die Drehrichtung
+      o.ph=tt<tA-.35?'Anfahrt':'Absprung'}
+    else if(tt<tL){const u=tt-tA,f=u/L,p=ss(.05,.9,f);o.air=p;o.z=-u*v*(sm?.5:1);o.y=(sm?0:1.4)+vy*u-4.9*u*u;if(sm)o.y=Math.max(0,o.y);
+      o.R=Ry((a.sp||0)*Math.PI/180*p);if(a.ax){const q=AX[a.ax];o.R=mm(o.R,Rax(q.h,q.amp?q.amp*Math.sin(Math.PI*p):q.f*Math.PI/180*p))}if(a.fl)o.R=mm(o.R,Rx(a.fl*Math.PI/180*p));
+      const G=GDEF[a.g],tk=G?G.tuck:(a.fl||a.ax)?.75:a.sp?.4:.3;o.tuck=tk*ss(.03,.2,f)*(1-ss(.8,.96,f));
+      o.crouch=.08+.2*o.tuck+.3*ss(.86,1,f);o.grab=a.g?ss(.16,.3,f)*(1-ss(.7,.84,f)):0;
+      if(a.sp)o.torsoYaw=dir*(.4*Math.sin(Math.PI*Math.min(1,p*1.15))-.55*(1-ss(0,.14,f)));   // Schultern führen die Drehung
+      o.arms=(a.sp||a.fl||a.ax)?'tight':'out';o.lean=.2;
+      o.skiPitch=sm?.3*(1-ss(0,.45,f)):lipP*Math.cos(y0)*(1-ss(0,.25,f))-.46*Math.cos(yE)*ss(.66,.96,f);
+      o.bodyPitch=sm?0:.12*(1-f)-.08*f;o.ph=o.grab>.5?'Grab halten':f>.8?'Landung vorbereiten':'In der Luft'}
+    else{o.land=tt-tL;o.z=(sm?-L*v*.5:-12)-o.land*v;o.y=sm?0:knuck(o.z);o.yaw=yE;o.skiPitch=sm?0:-.46*Math.cos(yE);o.bodyPitch=sm?0:-.08;o.crouch=absorb(o.land);o.ph='Landung'}}
   else if(k==='rail'||k==='box'){const top=k==='rail'?.82:.44,on=(a.on||0)*Math.PI/180,out=(a.out!=null?a.out:a.on||0)*Math.PI/180;
-    if(tt<.7){z=9-tt/.7*4.5;ph='Anfahrt'}else if(tt<.95){const u=(tt-.7)/.25;z=4.5-u*1.5;y=top*u+Math.sin(u*Math.PI)*(k==='rail'?.35:.2);yaw=on*ss(0,1,u);ph='Aufsprung'}
-    else if(tt<2.45){const u=(tt-.95)/1.5;z=3-u*9.6;y=top;yaw=on;press=a.press==='nose'?-1:a.press==='tail'?1:0;press*=ss(0,.15,u)*(1-ss(.85,1,u));ph=press?'Press halten':on?'Slide':'Gerade drüber'}
-    else if(tt<2.8){const u=(tt-2.45)/.35;z=-6.6-u*2.4;y=top*(1-u)+Math.sin(u*Math.PI)*.3;yaw=on+(out-on)*ss(0,1,u);ph='Absprung'}
-    else{z=-9-(tt-2.8)*6;yaw=out;ph='Ausfahrt';land=tt-2.8}}
-  else if(k==='butter'){const sp=(a.sp||0)*Math.PI/180;if(tt<.6){z=6-tt/.6*4;ph='Anfahrt'}else if(tt<2.4){const u=(tt-.6)/1.8;z=2-u*5;press=-ss(0,.15,u)*(1-ss(.85,1,u));yaw=sp*ss(.15,.85,u);if(sp>=Math.PI*2&&u>.5)press=-press;ph=sp?'Butter drehen':'Butter halten'}else{z=-3-(tt-2.4)*4;yaw=sp;ph='Ausfahrt'}}
-  else{z=8-tt*5;x=Math.sin(tt*2.2)*.9;yaw=Math.PI+Math.cos(tt*2.2)*.35;ph='Switch fahren'}
-  return{x,y,z,yaw,pitch,press,grab,air,R,ph,land}}
+    if(tt<.7){o.z=9-tt/.7*4.5;o.crouch=.35+.35*ss(.42,.64,tt)-.6*ss(.64,.7,tt);if(on)o.torsoYaw=.25*Math.sign(on)*ss(.3,.65,tt);o.ph='Anfahrt'}
+    else if(tt<.95){const u=(tt-.7)/.25;o.z=4.5-u*1.5;o.y=top*u+Math.sin(u*Math.PI)*(k==='rail'?.35:.2);o.yaw=on*ss(0,.85,u);
+      o.tuck=.35*Math.sin(u*Math.PI);o.crouch=.1+.4*ss(.7,1,u);o.torsoYaw=-o.yaw*.75;o.arms='out';o.ph='Aufsprung'}
+    else if(tt<2.45){const u=(tt-.95)/1.5;o.z=3-u*9.6;o.y=top;o.yaw=on;o.arms='out';o.crouch=.45-.1*ss(.1,.3,u);o.torsoYaw=-on*.75;
+      o.press=(a.press==='nose'?-1:a.press==='tail'?1:0)*ss(.05,.2,u)*(1-ss(.85,1,u));
+      if(o.press){const th=o.press*.32,c=o.press<0?-.55:.55;o.skiPitch=th;o.y+=Math.abs(-.1+.1*Math.cos(th)+c*Math.sin(th));o.lean=.3-o.press*.25}
+      o.ph=o.press?'Press halten':on?'Slide':'Gerade drüber'}
+    else if(tt<2.8){const u=(tt-2.45)/.35;o.z=-6.6-u*2.4;o.y=top*(1-u)+Math.sin(u*Math.PI)*.3;o.yaw=on+(out-on)*ss(0,.9,u);o.tuck=.35*Math.sin(u*Math.PI);
+      o.torsoYaw=-on*.75*(1-ss(0,.5,u))+(out-on)*.3*Math.sin(u*Math.PI);o.arms=out!==on?'tight':'out';o.crouch=.15;o.ph='Absprung'}
+    else{o.land=tt-2.8;o.z=-9-o.land*6;o.yaw=out;o.crouch=absorb(o.land);o.ph='Ausfahrt'}}
+  else if(k==='butter'){const sp=(a.sp||0)*Math.PI/180;
+    if(tt<.6){o.z=6-tt/.6*4;o.crouch=.35+.15*ss(.3,.6,tt);o.ph='Anfahrt'}
+    else if(tt<2.4){const u=(tt-.6)/1.8;o.z=2-u*5;o.press=-ss(0,.15,u)*(1-ss(.85,1,u));o.yaw=sp*ss(.15,.85,u);if(sp>=Math.PI*2&&u>.5)o.press=-o.press;
+      const th=o.press*.32,c=o.press<0?-.55:.55;o.skiPitch=th;o.y=Math.abs(-.1+.1*Math.cos(th)+c*Math.sin(th));o.lean=.3-o.press*.3;o.crouch=.5;
+      o.torsoYaw=(sp*ss(.05,.7,u)-o.yaw)*.8;o.arms='out';o.ph=sp?'Butter drehen':'Butter halten'}
+    else{o.z=-3-(tt-2.4)*4;o.yaw=sp;o.crouch=.35;o.ph='Ausfahrt'}}
+  else{o.z=8-tt*5;o.x=Math.sin(tt*2.2)*.9;o.yaw=Math.PI+Math.cos(tt*2.2)*.35;o.torsoYaw=.65;o.crouch=.35+.1*Math.sin(tt*4.4);o.ph='Switch fahren'}
+  return o}
 const dur=()=>{const k=cur.a.k;return k==='air'?(cur.a.small?3.2:3.9):k==='butter'?3.8:k==='ground'?3.4:4.0};
 
-/* Skifahrer als Liste flacher Formen */
-function rig(P){const a=cur.a,g=P.grab,ja=a.g==='japan';
-  const B=mm(Ry(P.yaw),Rx(P.pitch)),M=mm(P.R,Rx(P.press*.3)),piv=[0,.9,0],root=[P.x,P.y,P.z];
-  const Wp=p=>add(root,mv(B,add(piv,mv(M,sub(p,piv))))),Wd=d=>mv(B,mv(M,d));
-  const jr=ja?Rx(-.8*g):null,it=[],ski={};
-  for(const sx of[-1,1]){const A=[sx*.16,.13+.45*g,-.02+(ja?.2*g:0)];const pts=[];
-    // Twin-Tip: 25 Querschnitte mit Taillierung, breiter Schaufel, runden Enden und Dicke
-    const Ls=[],Rs=[],BLs=[],BRs=[];
+/* Skifahrer: Becken, Oberkörper, Arme und Beine per IK, Skis mit eigener Neigung/Drehung */
+const skiY=zz=>{const e=Math.max(0,(Math.abs(zz)-.6)/.31);return -.1+e*e*.13};
+function rig(P){const a=cur.a,G=GDEF[a.g]&&P.grab>0?GDEF[a.g]:null,gg=G?P.grab:0;
+  const B=mm(Ry(P.yaw),Rx(P.bodyPitch)),piv=[0,.75,0],root=[P.x,P.y,P.z];
+  const Wp=p=>add(root,mv(B,add(piv,mv(P.R,sub(p,piv))))),Wd=d=>mv(B,mv(P.R,d));
+  const hipY=.95-.3*P.crouch,P0=[0,hipY,.04],lean=P.lean+.2*P.tuck+(G?G.lean*.5*gg:0);
+  const T=mm(Ry(P.torsoYaw+(G?G.twist*gg:0)),Rx(-lean)),tp=v=>add(P0,mv(T,v));
+  const A={},SR={};
+  for(const sx of[-1,1]){let an=[sx*.16,.13+.42*P.tuck,-.05*P.tuck],pt=P.skiPitch,yw=0;const kk=String(sx);
+    if(G){if(G.ank&&G.ank[kk])an=lerp3(an,G.ank[kk],gg);if(G.pitch&&G.pitch[kk]!=null)pt=lerp(pt,G.pitch[kk],gg);if(G.yaw&&G.yaw[kk])yw=G.yaw[kk]*gg}
+    A[sx]=an;SR[sx]=mm(Ry(yw),Rx(pt))}
+  const skiPt=(sk,z,e)=>add(A[sk],mv(SR[sk],[sk*e*.075,skiY(z)+.02,z]));
+  const held={};
+  if(G)for(const[hx,sk,z,e]of G.hands){const S=tp([hx*.24,.48,0]),Tg=skiPt(sk,z,e),d=len(sub(Tg,S)),reach=.64;
+    if(d>reach)A[sk]=sub(A[sk],scl(sub(Tg,S),(1-reach/d)*gg));held[hx]=[sk,z,e]}   // Ski zur Hand ziehen, statt dass die Hand ins Leere greift
+  const it=[];
+  for(const sx of[-1,1]){const Hp=[sx*.12,hipY,.04];const dl=len(sub(A[sx],Hp));if(dl>.9)A[sx]=add(Hp,scl(sub(A[sx],Hp),.9/dl));const An=A[sx],R=SR[sx];
+    const pts=[],Ls=[],Rs=[],BLs=[],BRs=[];
     for(let i=0;i<25;i++){const zz=-.91+1.82*i/24,az=Math.abs(zz),e=Math.max(0,(az-.6)/.31),dy=az>.6?2*e*.13/.31*Math.sign(zz):0;
       let hw=.062+.014*Math.exp(-(((az-.64)/.12)**2));if(az>.8)hw*=Math.sqrt(Math.max(.12,1-((az-.8)/.11)**2));
-      let c=[0,-.1+e*e*.13,zz+.02],n=nrm([0,1,-dy]),xd=[1,0,0];if(jr){c=mv(jr,c);n=mv(jr,n);xd=mv(jr,xd)}c=add(A,c);
+      const c=add(An,mv(R,[0,skiY(zz),zz+.02])),n=mv(R,nrm([0,1,-dy])),xd=mv(R,[1,0,0]);
       const l=sub(c,scl(xd,hw)),r=add(c,scl(xd,hw));pts.push(c);Ls.push(l);Rs.push(r);BLs.push(sub(l,scl(n,.06)));BRs.push(sub(r,scl(n,.06)))}
-    ski[sx]=A;const Hp=[sx*.12,.92,.04],[K,An]=ik2(Hp,A,.46,.46,[sx*.15,.2,-1]);
-    it.push({t:'ski',p:pts.map(Wp),L:Ls.map(Wp),R:Rs.map(Wp),BL:BLs.map(Wp),BR:BRs.map(Wp),b:-.04},{t:'limb',p:[Hp,K,An].map(Wp),w:.3,c:C.pants,h:C.pantsHi},{t:'dot',p:[Wp(add(A,[0,.02,-.05]))],r:.095,c:C.boot,b:.02})}
-  const lean=-.32-.55*g-(P.air!=null&&!a.g?.15:0)-P.press*.15,T=Rx(lean),P0=[0,.92,.04],tp=v=>add(P0,mv(T,v));
-  it.push({t:'limb',p:[P0,tp([0,.46,0])].map(Wp),w:.5,c:C.jacket,h:C.jacketHi},{t:'dot',p:[Wp(tp([0,.6,.14]))],r:.14,c:C.hood},
+    const[K,Af]=ik2(Hp,An,.46,.46,[sx*.2,.1,-1]);
+    it.push({t:'ski',p:pts.map(Wp),L:Ls.map(Wp),R:Rs.map(Wp),BL:BLs.map(Wp),BR:BRs.map(Wp),b:-.04},{t:'limb',p:[Hp,K,Af].map(Wp),w:.3,c:C.pants,h:C.pantsHi},
+      {t:'dot',p:[Wp(add(An,mv(R,[0,.02,-.05])))],r:.095,c:C.boot,b:.02})}
+  it.push({t:'limb',p:[P0,tp([0,.46,0])].map(Wp),w:.5,c:C.jacket,h:C.jacketHi},{t:'dot',p:[Wp(tp([0,.6,.14]))],r:.14,c:C.hood,b:-.35},
     {t:'head',p:[Wp(tp([0,.84,-.03])),Wp(tp([-.1,.85,-.15])),Wp(tp([.1,.85,-.15])),Wp(tp([0,.85,-.17]))]});
-  for(const sx of[-1,1]){const S0=tp([sx*.24,.48,0]);let tg=P.air!=null&&!a.g?[sx*.66,1.22,-.15]:[sx*.42,.98,-.45];
-    const spec=a.g&&GR[a.g].find(s=>s[0]===sx);
-    if(spec&&g>0){const sk=spec[1]===1?sx:-sx;let o=[sk*.06*spec[3],-.07,spec[2]];if(jr)o=mv(jr,o);tg=lerp3(tg,add(ski[sk],o),g)}
-    const[E,Hd]=ik2(S0,tg,.34,.33,[sx*.8,-.3,.35]);const pd=Wd(nrm([sx*.08,-.8,.55]));const Hw=Wp(Hd);
+  const PRE={ride:[.3,.2,-.4],tight:[.15,.34,-.3],out:[.6,.42,-.12],free:[.6,.5,-.2]};
+  for(const sx of[-1,1]){const S0=tp([sx*.24,.48,0]);const pr=G&&!held[sx]?PRE.free:PRE[P.arms]||PRE.ride;let tg=tp([sx*pr[0],pr[1],pr[2]]);
+    if(held[sx]){const[sk,z,e]=held[sx];tg=lerp3(tg,skiPt(sk,z,e),gg)}
+    const[E,Hd]=ik2(S0,tg,.34,.33,mv(T,[sx*.9,-.3,.4])),Hw=Wp(Hd),pd=Wd(nrm([sx*.12,-.55,.85]));
     it.push({t:'limb',p:[S0,E,Hd].map(Wp),w:.17,c:C.jacket,h:C.jacketHi},{t:'pole',p:[Hw,add(Hw,scl(pd,1.05))]},{t:'dot',p:[Hw],r:.065,c:C.glove,b:.01})}
   return it}
 
@@ -372,7 +414,7 @@ function drawWorld(){const zc=-camX/cC,span=W/S/cC*.75+5,prof=xw=>{const r=[];fo
     line(P2([0,.8,3]),P2([0,.8,-7]),.1*S,C.metal);line(P2([0,.83,3]),P2([0,.83,-7]),.03*S,C.metalHi)}
   if(k==='box'){poly([P2([.45,0,3]),P2([.45,.44,3]),P2([.45,.44,-7]),P2([.45,0,-7])],C.box);poly([P2([.45,.44,3]),P2([-.45,.44,3]),P2([-.45,.44,-7]),P2([.45,.44,-7])],C.boxTop);
     poly([P2([.45,0,5.2]),P2([.45,.44,3]),P2([-.45,.44,3]),P2([-.45,0,5.2])],C.kick);poly([P2([.45,0,5.2]),P2([.45,.44,3]),P2([.45,0,3])],C.kickSide)}}
-function groundUnder(p){const k=cur.a.k;let y=gY(p.z);if(k==='air'&&!cur.a.small)y=Math.max(y,kickH(p.z));if(k==='box'&&p.z<=3&&p.z>=-7)y=.44;return y}
+function groundUnder(p){const k=cur.a.k;let y=gY(p.z);if(k==='air'&&!cur.a.small&&p.z>=0&&p.z<=5)y=kickH(p.z);if(k==='box'&&p.z<=3&&p.z>=-7)y=.44;return y}
 function frame(dt){const tdt=dt*(slow?.35:1);if(!paused&&!drag)tt+=tdt;if(tt>dur()){tt=0;snap=true;parts=[];trail=[]}
   const P=pose(),r=pw([P.x,P.y,P.z]),tx=r[0]+(cur.a.k==='air'?.7:.3),ty=r[1]+.75,kf=snap?1:1-Math.exp(-dt*5);camX+=(tx-camX)*kf;camY+=(ty-camY)*kf;snap=false;
   if(P.ph!==lastPh){if(P.ph==='Landung'||P.ph==='Ausfahrt'&&cur.a.k!=='butter')for(let i=0;i<26;i++)parts.push({p:[P.x+(rnd()-.5)*.5,P.y+.05,P.z+.3],v:[(rnd()-.5)*1.6,1+rnd()*2.4,1.5+rnd()*3],l:.8});lastPh=P.ph;$('phase').textContent=P.ph}
@@ -396,6 +438,7 @@ vEl.addEventListener('pointermove',e=>{if(!drag)return;tt=Math.min(dur()-.001,Ma
 ['pointerup','pointercancel'].forEach(n=>vEl.addEventListener(n,()=>{drag=null}));
 $('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Weiter':'Pause'};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+window.__tbDbg=()=>{const P=pose();const rr=rig(P).flatMap(o=>o.p.flat());return{rigOk:rr.every(Number.isFinite),P:[P.x,P.y,P.z],gu:groundUnder(P),gp:P2([P.x,groundUnder(P),P.z]),root:P2([P.x,P.y,P.z]),cam:[camX,camY],W,H}};window.__tbSeek=(t,id)=>{if(id)setTrick(BY[id]);tt=t*dur();paused=true;snap=true;frame(0)};
 setTrick(BY[sel]);size();requestAnimationFrame(loop);
 }
 
